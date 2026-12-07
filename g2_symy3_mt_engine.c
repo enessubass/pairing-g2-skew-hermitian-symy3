@@ -690,7 +690,7 @@ static int poly1_roots_fq(Poly1 p, const ModCtx *mq, Rng64 *rng, uint64_t roots_
 }
 
 static Poly1 newton_interp_0_to_D(const uint64_t *vals, int D, const uint64_t *inv_ints, const ModCtx *mq) {
-    uint64_t dd[MAX_PDEG + 1];
+    uint64_t dd[MAX_PDEG + 1] = {0};
     for (int i = 0; i <= D; ++i) dd[i] = vals[i];
     for (int step = 1; step <= D; ++step) {
         uint64_t inv_s = inv_ints[step];
