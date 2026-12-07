@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software or paper artifact, please cite it as below."
+type: software
+title: "Skew-Hermitian Rank-12 Matrix Pencils, Order-4 Galois Collapse, and H_c-Masked Ordinate-SymY_3 on Pairing-Friendly G2 Sextic Twists"
+authors:
+  - family-names: "Subas"
+    given-names: "Enes"
+    alias: "enessubass"
+repository-code: "https://github.com/enessubass/pairing-g2-skew-hermitian-symy3"
+url: "https://github.com/enessubass/pairing-g2-skew-hermitian-symy3"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-07"
+keywords:
+  - "elliptic-curves"
+  - "pairings"
+  - "bn254"
+  - "bls12-381"
+  - "bls24-315"
+  - "block-wiedemann"
+  - "semaev"

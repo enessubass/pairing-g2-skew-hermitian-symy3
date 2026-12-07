@@ -1,6 +1,6 @@
 # Skew-Hermitian Rank-12 Matrix Pencils, Order-4 Galois Collapse, and $H_c$-Masked `Ordinate-SymY_3` Artifact
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![C11](https://img.shields.io/badge/C11-pthreads%20%2B%20NTT-orange.svg) ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg) ![Curves](https://img.shields.io/badge/Curves-BN254%20%7C%20BLS12--381%20%7C%20BLS24--315-green.svg)
+[![CI](https://github.com/enessubass/pairing-g2-skew-hermitian-symy3/actions/workflows/ci.yml/badge.svg)](https://github.com/enessubass/pairing-g2-skew-hermitian-symy3/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![C11](https://img.shields.io/badge/C11-pthreads%20%2B%20NTT-orange.svg) ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg) ![Curves](https://img.shields.io/badge/Curves-BN254%20%7C%20BLS12--381%20%7C%20BLS24--315-green.svg)
 
 **Author:** [Enes Subas](https://github.com/enessubass) | **Repository:** `enessubass/pairing-g2-skew-hermitian-symy3` | **Paper:** [`paper/paper.tex`](paper/paper.tex)
 
@@ -66,7 +66,7 @@ If you use this artifact or build upon these results, please cite:
 ```bibtex
 @misc{subas2026g2skewhermitian,
   author       = {Enes Subas},
-  title        = {Skew-Hermitian Rank-12 Matrix Pencils, Order-4 Galois Collapse, and H_c-Masked Ordinate-SymY_3 on Pairing-Friendly G2 Sextic Twists},
+  title        = {Skew-{Hermitian} Rank-12 Matrix Pencils, Order-4 {Galois} Collapse, and {$H_c$}-Masked {Ordinate-SymY\_3} on Pairing-Friendly {$\mathbb{G}_2$} Sextic Twists},
   year         = {2026},
   howpublished = {GitHub Repository and Preprint},
   url          = {https://github.com/enessubass/pairing-g2-skew-hermitian-symy3}
