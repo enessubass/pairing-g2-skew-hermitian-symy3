@@ -21,12 +21,12 @@
 
 % Theorem environments
 \newtheorem{theorem}{Theorem}[section]
-\newtheorem{proposition}[theorem]{Proposition}[section]
-\newtheorem{lemma}[theorem]{Lemma}[section]
-\newtheorem{corollary}[theorem]{Corollary}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}[section]
-\newtheorem{remark}[theorem]{Remark}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
 
 % Mathematical macros
 \newcommand{\Fq}{\mathbb{F}_q}
@@ -68,6 +68,7 @@
 
 \date{\today}
 
+\usepackage{adjustbox}
 \begin{document}
 
 \maketitle
@@ -711,6 +712,7 @@ whose product $p_1 p_2 > 2^{111.4}$ guarantees zero overflow for every $r < 2^{3
 \centering
 \caption{Linear algebra architectural profile on \texttt{BLS381type\_q50131} ($q = 50{,}131$, $t = 8$ cores). Zero-barrier Coppersmith Block-Wiedemann eliminates the macOS barrier convoy that cripples \texttt{par\_spmv($B=1$)}.}
 \label{tab:la-profile}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lrrrrrl@{}}
 \toprule
 \textbf{LA Mode ($t=8$)} & \textbf{Gaudry LA} & \textbf{Gaudry E2E} & \textbf{SymY\_3 LA} & \textbf{SymY\_3 E2E} & \textbf{E2E Speedup} & \textbf{Architectural Assessment} \\
@@ -722,6 +724,7 @@ whose product $p_1 p_2 > 2^{111.4}$ guarantees zero overflow for every $r < 2^{3
 \texttt{BW} ($B=8$) & 973.9 & 1,012.5 & 197.8 & 229.5 & $4.41\times$ & Full 8-core Krylov; fastest for $q \ge 165\text{K}$ \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 % ==============================================================================
@@ -763,6 +766,7 @@ Every single benchmark target below was generated unplanted via FIPS~180-4 SHA-2
 \centering
 \caption{Empirical log-log scaling regression ($\log Y = \alpha \log q + \beta$) over the $8$-curve $\mathbb{F}_r$ single-core series ($q \in [1{,}123,\; 50{,}131]$).}
 \label{tab:loglog}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Metric} & \textbf{Theory} & \textbf{\SymS{} ($\alpha$ / $R^2$)} & \textbf{\SymY{} ($\alpha$ / $R^2$)} & \textbf{Interpretation} \\
@@ -773,6 +777,7 @@ End-to-End (\texttt{total\_ms}) & $O(q^2)$ & $1.8333$ / $0.998968$ & $\mathbf{1.
 Working RAM (\texttt{mem\_total\_bytes}) & $O(q)$ & $0.9792$ / $0.999671$ & $\mathbf{0.9550}$ / $0.997409$ & Linear scaling, $2.6\times$--$3.0\times$ reduction \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \subsection{8-Core Coppersmith Block-Wiedemann Scaling ($q = 50{,}131 \to 230{,}683$, 36-Bit $\#E'$)}
@@ -1027,6 +1032,7 @@ Scientific rigor requires stating unambiguously that $k=2$ Weil-descent index ca
 \centering
 \caption{Honest cryptographic cost comparison ($\log_2$ operations) on production \texttt{BN254} and \texttt{BLS12-381}. \SymY{} provides an exact $3.17$-bit ($9\times$) sparse LA gain inside $k=2$ Weil descent, but remains far above $\mu_6$-Pollard-$\rho$.}
 \label{tab:pollard}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 \textbf{Curve} & \textbf{$p$ / $r$ (bits)} & \textbf{$\mu_6$-Pollard-$\rho$} & \textbf{Weil $k=2$: \SymS{}} & \textbf{Weil $k=2$: \SymY{}} & \textbf{\SymY{} Gain} & \textbf{Breaks Pollard-$\rho$?} \\
@@ -1036,6 +1042,7 @@ Scientific rigor requires stating unambiguously that $k=2$ Weil-descent index ca
 \textbf{BLS12-381} & 381 / 255 & $\mathbf{126.46\;\text{bit}}$ & $762.16\;\text{bit}$ & $\mathbf{758.99\;\text{bit}}$ & $\mathbf{3.17\;\text{bit}}$ ($9\times$ LA) & \textbf{NO} ($2^{759.0} \gg 2^{126.5}$) \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 % ==============================================================================
@@ -1064,6 +1071,7 @@ For independent auditability, \Cref{tab:hex-witnesses} records the exact certifi
 \caption{Selected bit-exact hexadecimal certification witnesses for \texttt{BN254} (254-bit) and \texttt{BLS12-381} (381-bit). Full parameters for all five curves (\texttt{BN254}, \texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BW6-761}, \texttt{BLS24-315}) are reproduced deterministically by \texttt{artifact/certify\_full\_pairing\_family.py}.}
 \label{tab:hex-witnesses}
 \footnotesize
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}ll@{}}
 \toprule
 \textbf{Parameter} & \textbf{Exact Hexadecimal Value (Prefix / Full)} \\
@@ -1085,6 +1093,7 @@ $b_0 = \Norm(B')^{-1}$ & \texttt{0x1790f83c441be8fbd4110ffd2cfc94a3330c1c707cb09
 $\lambda \bmod r$ & \texttt{0xac45a4010001a40200000000ffffffff} \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \begin{table}[h]
@@ -1092,6 +1101,7 @@ $\lambda \bmod r$ & \texttt{0xac45a4010001a40200000000ffffffff} \\
 \caption{Unplanted FIPS~180-4 SHA-256 benchmark targets solved with $100\%$ $[k_{\mathrm{rec}}]G = Q$ verification in the 8-core \texttt{BW($B=4$)} suite ($q = 50{,}131 \to 230{,}683$).}
 \label{tab:sha-targets}
 \footnotesize
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 \textbf{SHA-256 Tag} & \textbf{SHA-256 Digest (16-hex prefix)} & \textbf{$r$} & \textbf{Verified $k^*$} \\
@@ -1103,6 +1113,7 @@ $\lambda \bmod r$ & \texttt{0xac45a4010001a40200000000ffffffff} \\
 \texttt{YOL2\_G2\_MT\_BW\_UNPLANTED|BLS381type\_q230683|t=0} & \texttt{b8f4afda817d2071...} & 3,631,633 & 3,086,093 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 % ==============================================================================

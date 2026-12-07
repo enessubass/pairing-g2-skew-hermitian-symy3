@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/enessubass/pairing-g2-skew-hermitian-symy3/actions/workflows/ci.yml/badge.svg)](https://github.com/enessubass/pairing-g2-skew-hermitian-symy3/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![C11](https://img.shields.io/badge/C11-pthreads%20%2B%20NTT-orange.svg) ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg) ![Curves](https://img.shields.io/badge/Curves-BN254%20%7C%20BLS12--381%20%7C%20BLS24--315-green.svg)
 
-**Author:** [Enes Subas](https://github.com/enessubass) | **Repository:** `enessubass/pairing-g2-skew-hermitian-symy3` | **Paper:** [`paper/paper.tex`](paper/paper.tex)
+**Author:** [Enes Subas](https://github.com/enessubass) | **Repository:** `enessubass/pairing-g2-skew-hermitian-symy3` | **Paper:** [`paper.pdf`](paper/paper.pdf) / [`paper.tex`](paper/paper.tex)
 
 
 This standalone, zero-dependency artifact accompanies the paper:
