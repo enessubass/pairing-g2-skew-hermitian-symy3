@@ -1,0 +1,1122 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,multirow,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!50!black,urlcolor=blue!70!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}[section]
+\newtheorem{lemma}[theorem]{Lemma}[section]
+\newtheorem{corollary}[theorem]{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}[section]
+\newtheorem{remark}[theorem]{Remark}[section]
+
+% Mathematical macros
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Fqq}{\mathbb{F}_{q^2}}
+\newcommand{\Fqqq}{\mathbb{F}_{q^3}}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\Fpp}{\mathbb{F}_{p^2}}
+\newcommand{\Fpppp}{\mathbb{F}_{p^4}}
+\newcommand{\Gtwo}{\mathbb{G}_2}
+\newcommand{\Gone}{\mathbb{G}_1}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\FB}{\mathcal{FB}}
+\newcommand{\FBx}{\mathcal{FB}_x}
+\newcommand{\FBy}{\mathcal{FB}_y}
+\newcommand{\FBT}{\mathcal{FB}_T}
+\newcommand{\Norm}{\operatorname{Norm}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Frob}{\operatorname{Frob}}
+\newcommand{\SymY}{\texttt{Ordinate-SymY\_3}}
+\newcommand{\SymS}{\texttt{Gaudry-SymS\_3}}
+\newcommand{\SymNorm}{\texttt{SymNormS\_3}}
+\newcommand{\Pthree}{\mathbb{P}^3}
+\newcommand{\Z}{\mathbb{Z}}
+
+\definecolor{gaudrycolor}{RGB}{192,57,43}
+\definecolor{symycolor}{RGB}{39,116,174}
+\definecolor{bw4gcolor}{RGB}{211,84,0}
+\definecolor{bw4ycolor}{RGB}{22,160,133}
+\definecolor{naivecolor}{RGB}{127,140,141}
+\definecolor{plaincolor}{RGB}{230,126,34}
+\definecolor{skewcolor}{RGB}{41,128,185}
+
+\title{\textbf{Skew-Hermitian Rank-12 Matrix Pencils, Order-4 Galois Collapse, and $H_c$-Masked \texttt{Ordinate-SymY\_3} on Pairing-Friendly $\mathbb{G}_2$ Sextic Twists}\\[0.4em]
+\large Bit-Exact Certification Across BN254, BLS12-381, BLS12-377, BW6-761, BLS24-315 and a Multi-Core C11/arm64 Coppersmith Block-Wiedemann Engine}
+
+\author{Enes Subas\\\small Independent Cryptography Researcher\\\small\url{https://github.com/enessubass/pairing-g2-skew-hermitian-symy3}}
+% Uncomment and fill for camera-ready / de-anonymized submission:
+% \author{First Author\thanks{Affiliation, \texttt{first@example.org}} \and Second Author\thanks{Affiliation, \texttt{second@example.org}}}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The second source group $\Gtwo$ of $j$-invariant~$0$ pairing-friendly elliptic curves---including Barreto--Naehrig (\texttt{BN254}) and Barreto--Lynn--Scott (\texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BLS24-315})---lives on a sextic twist $E'(\mathbb{F}_{q^n}) : y^2 = x^3 + B'$ whose twist constant $B' \in \mathbb{F}_{q^n} \setminus \Fq$ does not lie in the base field. In this paper, we completely characterize the algebraic, geometric, and algorithmic consequences of $B' \notin \Fq$ for inversion-free $\Pthree$ matrix-pencil rank collapse and Weil-descent index calculus in $\Gtwo$. Our contributions are fivefold:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Ordinate Summation Polynomial $Y_3$ and Radical-Free Recovery:} We prove that the universal ordinate summation identity $Y_3(y_1, y_2, y_3; B') = e_2(e_2 + 9B')^2 - 27(e_3 + B'e_1)^2 = 0$ admits a non-degenerate $\theta = 1$ slice ($y_1, y_2 \in \Fq$) automatically whenever $B' \notin \Fq$, compresses the factor base by $3.0\times$ via full $\mu_6 = \langle -\phi \rangle$ orbit folding ($|\FBy| \approx q/6$ vs.\ $|\FBx| \approx q/2$) while preserving the Poisson splitting probability $P_{\mathrm{split}} \approx 1 - e^{-1/2} \approx 0.3935$, and recovers exact abscissae $(x_1, x_2)$ rationally without a single cube root.
+  \item \textbf{Skew-Hermitian Rank-12 Pencil Theorem and Impossibility Boundaries:} We prove that the non-rationality $\overline{B'} \neq B'$ breaks the plain subfield anti-Hermitian collapse of the inversion-free $\Pthree$ pencil $X(P_1 + \phi(P_2)) = A/D$, elevating its $\Fq$-rank from $12$ to $15$. For the twisted line $X \in \alpha \Fq$, we prove that $\rank_{\Fq}(\Delta_\alpha) = 12$ occurs \emph{if and only if} $b_0 := B'/\alpha^3 \in \Fq^\times$, governed by an explicit $6$-term radical-free Skew-Hermitian identity. Whenever $q \equiv 1 \pmod 3$, the closed-form choice $\alpha_{\mathrm{opt}} = (B')^{(q+2)/3}$ universally achieves $b_0 = \Norm_{\Fqq/\Fq}(B')^{-1} \in \Fq^\times$ (collapsing the naive Kronecker bound $56 \to 12$, or $52 \to 12$ for purely imaginary $B'$). Conversely, we prove impossibility for all sextic twists with $q \equiv 2 \pmod 3$ over $\Fqq$ and for genuine cubic twists over $\Fqqq$ with $q \equiv 1 \pmod 3$.
+  \item \textbf{Order-4 Frobenius Skew-Galois Collapse over $\Fpppp$ (\texttt{BLS24-315}):} Extending beyond quadratic involutions, we discover a $6$-pair symmetric-swap Skew-Galois identity for the order-$4$ Frobenius $\Frob_p$ on $k=24$ curves: $\alpha_{4/1} = (B')^{(p^4 - 1 - (p^3+p^2+p))/3}$ yields $b_0 = \Norm_{\Fpppp/\Fp}(B') \in \Fp^\times$, collapsing $\Fpppp$-rank $15 \to 12$, $\Fp$-coordinate ranks $[36,36,36,39] \to [36,36,36,36]$, and \emph{simultaneously} collapsing the intermediate $\Fpppp/\Fpp$ layer ($52 \to 15 \to 12$, $\Fp$-coordinates $[0,28,0,28] \to [0,24,0,24]$).
+  \item \textbf{Bit-Exact Certification of Five Standard Pairing Curves:} We certify all algebraic theorems bit-by-bit in exact arithmetic over \texttt{BN254} (254-bit), \texttt{BLS12-381} (381-bit), \texttt{BLS12-377} (377-bit, $p \equiv 1 \pmod 4$), \texttt{BW6-761} (761-bit, including an honest $k=6 \Rightarrow n=1$ prime-field analysis), and \texttt{BLS24-315} (315-bit, 1005-bit cofactor $h_2$).
+  \item \textbf{$H_c$-Masked Sampling and Large-Scale C11/arm64 Block-Wiedemann Engine:} We expose a sampling-space deadlock ($M_{\max}^{\mathrm{pure}\,\Gtwo} \approx 0.1967\,r$) in pure-$\Gtwo$ walks and resolve it at zero overhead via $H_c$-masked walks exploiting $\psi_r(H_c)=0$. We implement both a single-core C11/arm64 Sparse Wiedemann engine ($q = 1{,}123 \to 50{,}131$) and an 8-core \texttt{pthreads} Coppersmith Block-Wiedemann engine with Giorgi--Jeannerod--Villard \texttt{PM-Basis} and 62-bit Montgomery NTT ($q = 50{,}131 \to 230{,}683$, 36-bit $\#E'$, $|\FBx| = 115{,}341 \to |\FBy| = 38{,}617$). Across unplanted FIPS~180-4 SHA-256 targets, \SymY{} achieves $9.51\times$--$13.46\times$ Krylov+Evaluation speedup, $8.64\times$ linear algebra speedup, $8.31\times$ end-to-end speedup ($2.69\times$ RAM reduction), and a $30.37\times$ combined speedup over the single-core baseline. We explicitly emphasize that $k=2$ Weil descent does \emph{not} break cryptographic 254/381-bit \texttt{BN254}/\texttt{BLS12-381} security against $\mu_6$-Pollard-$\rho$ ($2^{125.8}$--$2^{126.5}$ vs.\ $2^{504.8}$--$2^{759.0}$); the advance is an exact algebraic and algorithmic sharpening inside the Weil-descent and matrix-pencil cryptanalysis classes.
+\end{enumerate}
+
+\medskip\noindent\textbf{Keywords:} BN254, BLS12-381, BLS12-377, BW6-761, BLS24-315, $\Gtwo$ sextic twist, Weil descent, Semaev summation polynomial, \SymY{}, Skew-Hermitian matrix pencil, Skew-Galois identity, Coppersmith Block-Wiedemann, PM-Basis, Montgomery NTT.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================================
+
+Pairing-friendly elliptic curves of $j$-invariant zero, $E/\Fp : y^2 = x^3 + B$, underpin modern zero-knowledge succinct arguments (Groth16, PLONK, ZEXE/Aleo) and aggregatable BLS signatures~\cite{FreemanScottTeske10}. Standardized instantiations span Barreto--Naehrig curves~\cite{BarretoNaehrig05,EIP196} (\texttt{BN254}), Barreto--Lynn--Scott curves~\cite{BarretoLynnScott02,Bowe17,BoweGabizonMiers20,ElHousniGuillevic22} (\texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BLS24-315}), and recursive $2$-chains~\cite{ElHousniGuillevic20} (\texttt{BW6-761}). Because $E$ has complex multiplication by $\Z[\zeta_3]$, it admits a degree-$6$ twist (sextic twist) $E'(\mathbb{F}_{p^n}) : y^2 = x^3 + B'$ where $n = k/6$ for embedding degree $k \in \{6, 12, 24\}$ and $B' = B \xi^{\pm 1}$ for a sextic non-residue $\xi \in \mathbb{F}_{p^n}^\times$. Whenever $n \ge 2$ (as in $k=12$ and $k=24$), the twist constant satisfies $B' \in \mathbb{F}_{p^n} \setminus \Fp$, and the second pairing group $\Gtwo = E'(\mathbb{F}_{p^n})[r]$ lives inside a non-rational twist over an extension field.
+
+Evaluating the exact algebraic and concrete complexity of index calculus~\cite{Semaev04,Gaudry09,Diem11,Diem13} and Weil descent~\cite{GaudryHessSmart02,FaugerePerretPetitRenault12} on $\Gtwo$ requires exploiting the full degree-$6$ automorphism group $\mu_6 = \langle -\phi \rangle$, where $\phi(x,y) = (\zeta_3 x, y)$ with $\zeta_3 \in \Fp^\times$ (as $p \equiv 1 \pmod 3$). However, classical abscissa-based index calculus via Semaev's third summation polynomial~\cite{Semaev04,Gaudry09} (\SymS{}) encounters three sharp structural obstacles:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Incomplete Automorphism Folding in \SymS{}:} Restricting abscissae to $x_i \in \Fq$ yields a factor base of size $|\FBx| \approx q/2$ and exploits only sign symmetry ($\pm y$, factor~$2$). It fails to fold the cubic $\mu_3$-orbit $\{x, \zeta_3 x, \zeta_3^2 x\}$ because $\zeta_3 \in \Fq$ preserves the subfield $\Fq$ without identifying distinct $x$-coordinates in $S_3(x_1, x_2, x_3)$.
+  \item \textbf{Degree Blowup and Degeneracy of \SymNorm{}:} Attempting to force $\mu_3$-folding on abscissae via the norm coordinate $T_i = x_i^3$ (\SymNorm{}) inflates the symmetric polynomial degree from $2$ to $6$ and the B\'ezout volume from $4$ to $36$. Worse, on standard twists such as $B' = 4(1+u)$ with slice $\theta = 1 + u$, the quadratic character $\chi_2(T + B') = -1$ locks identically across the slice, collapsing the factor base completely ($|\FBT| = 0$).
+  \item \textbf{Anti-Hermitian Breakdown in Inversion-Free $\Pthree$ Matrix Pencils:} In inversion-free bucket/collision Weil descent formulations built on the Rank-$4$ $\Pthree$ bilinear matrix pencil $X(P_1 + \phi(P_2)) = A(P_1, P_2)/D(P_1, P_2)$, the naive Kronecker product expansion over $\Fq$ has rank up to $56$. When $B' \in \Fq$, the plain subfield constraint $A\bar{D} - \bar{A}D = 0$ enjoys an anti-Hermitian collapse to rank~$12$. Yet for \emph{genuine} $\Gtwo$ sextic twists where $B' \notin \Fq$ ($\overline{B'} \neq B'$), this collapse breaks down: three cross-monomials fail to cancel, raising the rank to~$15$.
+\end{itemize}
+
+\paragraph{Overview of Contributions.}
+In this work, we resolve both the index-calculus compression barrier and the matrix-pencil rank breakdown completely, certify every algebraic identity bit-exactly on five production-grade standard pairing curves, and validate the resulting algorithmic speedups at scale via a zero-dependency C11/arm64 engine up to $36$-bit group orders ($\#E'(\Fqq) \approx 5.32 \times 10^{10}$):
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Ordinate Summation Polynomial $Y_3$ and Radical-Free Abscissa Recovery (\Cref{sec:symy3}):} Because $\phi(x,y) = (\zeta_3 x, y)$ fixes the ordinate $y$, switching the factor-base coordinate to $y \in \Fq$ (\SymY{}) folds the entire $\mu_6$-orbit into a single canonical representative per $t \in \{1,\dots,(q-1)/2\}$ with $t^2 - B' \in (\Fqq^\times)^3$, giving $|\FBy| \approx q/6$---an exact $3.0\times$ factor-base compression over \SymS{} while preserving the Poisson splitting rate $P_{\mathrm{split}} \approx 1 - e^{-1/2} \approx 0.3935$. Moreover, $B' \notin \Fq$ guarantees non-degeneracy of the trivial slice $\theta = 1$ ($1/B' \notin \Fq$), avoiding subcurve lock-in and the \SymNorm{} collapse. We prove a closed-form rational recovery formula (\Cref{thm:radicalfree}) that reconstructs $(x_1, x_2)$ from $(y_1, y_2, R)$ \emph{without computing a single cube root}, detecting the $\mu_3$-orbit exponent in $O(1)$ via one $\Fqq$ multiplication.
+  \item \textbf{Skew-Hermitian Rank-12 Pencil Theorem and Impossibility Boundaries (\Cref{sec:pencil}):} We prove (\Cref{thm:skew12}) that replacing the plain subfield slice $X \in \Fq$ with the twisted $1$-dimensional line $X \in \alpha \Fq$ restores the exact Kronecker collapse $\rank_{\Fq}(\Delta_\alpha) = 12$ \emph{if and only if} $b_0 := B'/\alpha^3 \in \Fq^\times$, via an explicit $6$-term Skew-Hermitian identity requiring no square roots. For all $q \equiv 1 \pmod 3$, $\gcd(3, q+1)=1$ yields the universal closed-form factor $\alpha_{\mathrm{opt}} = (B')^{(q+2)/3}$ with $b_0 = \Norm_{\Fqq/\Fq}(B')^{-1} \in \Fq^\times$. Conversely, we prove (\Cref{thm:impossibility}) that Rank-$12$ collapse is algebraically impossible whenever $q \equiv 2 \pmod 3$ over $\Fqq$ (all $q+1$ cosets remain frozen at rank~$15$) and for genuine cubic twists over $\Fqqq$ with $q \equiv 1 \pmod 3$.
+  \item \textbf{Order-4 Frobenius Skew-Galois Collapse on $\Fpppp$ (\Cref{sec:bls24}):} For $k=24$ curves (\texttt{BLS24-315}), $\Gtwo$ lives over the degree-$4$ extension $\Fpppp$. While $\Frob_{p^2}$ is an involution (Layer~A, $\alpha_{4/2} = (B')^{(p^2+2)/3}$, $\Fpp$-rank $52 \to 15 \to 12$), the full Galois generator $\Frob_p$ has order~$4$ and is \emph{not} an involution. We prove (\Cref{thm:galois4}) that $\alpha_{4/1} = (B')^{(p^4 - 1 - (p^3+p^2+p))/3}$ yields $b_0 = \Norm_{\Fpppp/\Fp}(B') \in \Fp^\times$ and satisfies a new $6$-pair symmetric-swap Skew-Galois identity, collapsing $\Fpppp$-rank $15 \to 12$, reducing the $44\times 44$ $\Fp$-coordinate rank spectrum $[36,36,36,39] \to [36,36,36,36]$, and \emph{simultaneously} collapsing Layer~A to rank~$12$ (\Cref{cor:dual}).
+  \item \textbf{Bit-Exact Certification of Five Standard Pairing Curves (\Cref{sec:cert}):} We verify all theorems in exact multi-precision arithmetic on \texttt{BN254} (254-bit), \texttt{BLS12-381} (381-bit), \texttt{BLS12-377} (377-bit, $p \equiv 1 \pmod 4$, purely imaginary $B'=1/u$), \texttt{BW6-761} (761-bit, documenting honestly why $k=6 \Rightarrow n=1$ puts native $\Gtwo$ over $\Fp$ while verifying $Y_3$/$\mu_6$ on $\Gtwo(\Fp)$ and Rank~$12$ on a 761-bit $\Fpp$ comparison twist), and \texttt{BLS24-315} (315-bit, 1005-bit $h_2$).
+  \item \textbf{$H_c$-Masked Relation Collection and C11/arm64 Block-Wiedemann Engine (\Cref{sec:hc,sec:engine,sec:experiments}):} We prove (\Cref{thm:trap}) that pure-$\Gtwo$ walks deadlock at $M_{\max}^{\mathrm{pure}\,\Gtwo} \approx 0.1967\,r$ relations on cofactor curves, and resolve the deadlock at zero cost (\Cref{thm:hcmask}) using $H_c$-masked walks ($S_h = [a_h]G + [b_h]Q + [r]P_{\mathrm{rand},h}$) that exploit the kernel $\psi_r(H_c)=0$ and cofactor-independent $\mu_6$ homomorphism. We benchmark both a single-core C11/arm64 Sparse Wiedemann engine ($q = 1{,}123 \to 50{,}131$, 9 curves, 13 unplanted SHA-256 targets, $9.47\times$ LA and $7.61\times$ E2E speedup at $q=50{,}131$) and an 8-core \texttt{pthreads} Coppersmith Block-Wiedemann engine with Giorgi--Jeannerod--Villard \texttt{PM-Basis} and 62-bit Montgomery NTT ($q = 50{,}131 \to 230{,}683$, 36-bit $\#E'$, $|\FBx|=115{,}341 \to |\FBy|=38{,}617$, achieving $9.51\times$--$13.46\times$ Krylov+Eval speedup, $8.64\times$ LA speedup, $8.31\times$ E2E speedup, $2.69\times$ RAM reduction, and $30.37\times$ combined speedup over single-core Gaudry).
+\end{enumerate}
+
+\paragraph{Honest Cryptographic Scope.}
+We stress upfront (\Cref{sec:security}) that $k=2$ Weil descent has $\Theta(q^2)$ sparse linear algebra complexity, whereas $\mu_6$-accelerated Pollard-$\rho$~\cite{GallantLambertVanstone00} runs in $O(\sqrt{r}) \le O(q^{1/2})$. Consequently, on production 254-bit \texttt{BN254} and 381-bit \texttt{BLS12-381}, \SymY{} improves the Weil-descent linear algebra cost by $3.17$ bits ($9\times$ sparse / $4.75$ bits or $27\times$ dense), moving $2^{507.95} \to 2^{504.78}$ and $2^{762.16} \to 2^{758.99}$, which remain vastly above Pollard-$\rho$ ($2^{125.83}$ and $2^{126.46}$). Our work does \emph{not} threaten deployed pairing-based cryptography; rather, it establishes tight structural laws, exact constant-factor optimality within $j=0$ Weil descent, and exact $k=2, 3$ regime boundaries.
+
+% ==============================================================================
+\section{Preliminaries: $j=0$ Sextic Twists, Field Towers, and Weil Descent}
+\label{sec:prelim}
+% ==============================================================================
+
+Let $q$ be a prime power with $q \equiv 1 \pmod 3$ (in our applications, a prime $q=p$ or quadratic power $q=p^2$). Then $\Fq^\times$ contains a primitive cube root of unity $\zeta_3 \neq 1$ satisfying $\zeta_3^2 + \zeta_3 + 1 = 0$.
+
+\subsection{$j=0$ Sextic Twists, Parameter Families, and $\Gtwo$ Structure}
+Let $E/\Fp : y^2 = x^3 + B$ ($B \in \Fp^\times$) be a $j$-invariant~$0$ ordinary elliptic curve with prime subgroup order $r \mid \#E(\Fp)$ and embedding degree $k \in \{6, 12, 24\}$ (so $r \mid \Phi_k(p)$). Writing $n = k/6 \in \{1, 2, 4\}$ and choosing a sextic non-residue $\xi \in \mathbb{F}_{p^n}^\times \setminus ((\mathbb{F}_{p^n}^\times)^2 \cup (\mathbb{F}_{p^n}^\times)^3)$ when $n \ge 2$ (or $\xi \in \Fp^\times$ when $n=1$), the two sextic twists of $E$ over $\mathbb{F}_{p^n}$ are:
+\begin{equation}
+\label{eq:twist}
+E'(\mathbb{F}_{p^n}) : y^2 = x^3 + B', \qquad
+B' = \begin{cases}
+  B / \xi & \text{(D-type twist)},\\
+  B \cdot \xi & \text{(M-type twist)}.
+\end{cases}
+\end{equation}
+The twist whose cardinality satisfies $r \mid \#E'(\mathbb{F}_{p^n})$ hosts the second pairing group $\Gtwo = E'(\mathbb{F}_{p^n})[r]$, with direct-sum decomposition whenever $\gcd(r, c) = 1$ ($c = h_2 = \#E'(\mathbb{F}_{p^n})/r$):
+\begin{equation}
+\label{eq:cofactor-decomp}
+E'(\mathbb{F}_{p^n}) \cong \Gtwo \oplus H_c, \qquad |\Gtwo| = r, \quad |H_c| = c.
+\end{equation}
+Standardized $j=0$ families instantiate all three values of $n = k/6$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{BN ($k=12, n=2$)~\cite{BarretoNaehrig05,EIP196}:} Parameterized by $p(u) = 36u^4 + 36u^3 + 24u^2 + 6u + 1$ and $r(u) = p(u) - 6u^2$, yielding $h_2 = 2p - r \approx p$ (e.g., \texttt{BN254} with $u = 4965661367192848881$, $B' = 3/(9+u)$ over $\Fpp = \Fp[u]/(u^2+1)$).
+  \item \textbf{BLS12 ($k=12, n=2$)~\cite{BarretoLynnScott02,Bowe17,BoweGabizonMiers20}:} Parameterized by $r(z) = z^4 - z^2 + 1$ and $p(z) = (z-1)^2 r(z)/3 + z$, yielding $r \approx p^{2/3}$ and large cofactor $h_2 \approx p^{4/3}$ (e.g., \texttt{BLS12-381} with $p \equiv 3 \pmod 4$, $u^2 = -1$, M-type $B' = 4(1+u)$; \texttt{BLS12-377} with $p \equiv 1 \pmod 4$, $u^2 = -5$, D-type purely imaginary $B' = 1/u$).
+  \item \textbf{BW6 ($k=6, n=1$)~\cite{ElHousniGuillevic20}:} Designed for one-layer recursive proof composition over \texttt{BLS12-377} ($r = p_{\mathrm{BLS12\text{-}377}}$), \texttt{BW6-761} has $k=6$ and sextic twist degree $d=6$, forcing $n = k/d = 1$: both $\Gone$ ($E_1/\Fp: y^2 = x^3 - 1$) and $\Gtwo$ ($E_2/\Fp: y^2 = x^3 + 4$) are defined directly over the prime field $\Fp$.
+  \item \textbf{BLS24 ($k=24, n=4$)~\cite{ElHousniGuillevic22}:} Parameterized by $r(u) = u^8 - u^4 + 1$ and $p(u) = (u-1)^2 r(u)/3 + u$, yielding $r \approx p^{4/5}$ and $h_2 \approx p^{16/5}$ (e.g., \texttt{BLS24-315} with $p \equiv 1 \pmod{12}$, tower $\Fpppp = \Fp[w]/(w^4+13) \supset \Fpp = \Fp[u]/(u^2+13)$ where $u=w^2$, and D-type $B'=1/w$).
+\end{itemize}
+Because $\zeta_3 \in \Fp^\times \subset \mathbb{F}_{p^n}^\times$, the order-$3$ CM automorphism $\phi(x, y) := (\zeta_3 x, y)$ and negation $[-1](x, y) := (x, -y)$ generate $\mu_6 = \langle -\phi \rangle \subset \operatorname{Aut}(E')$ rationally over $\mathbb{F}_{p^n}$. On $\Gtwo$, $\phi$ acts as scalar multiplication by $\lambda \in (\Z/r\Z)^\times$ satisfying $\lambda^2 + \lambda + 1 \equiv 0 \pmod r$~\cite{GallantLambertVanstone01}.
+
+\subsection{Frobenius Actions on Quadratic and Quartic Towers}
+For a quadratic extension $\Fqq = \Fq[u]/(u^2 - \delta)$ where $\delta \in \Fq^\times \setminus (\Fq^\times)^2$, the Frobenius involution $\bar{z} := z^q$ satisfies $u^q = (u^2)^{(q-1)/2} u = \delta^{(q-1)/2} u = -u$, so $\overline{z_0 + z_1 u} = z_0 - z_1 u$ and $\Norm_{\Fqq/\Fq}(z_0 + z_1 u) = z_0^2 - \delta z_1^2$. Notice that this holds uniformly for both $p \equiv 3 \pmod 4$ ($\delta = -1$, e.g., \texttt{BN254}, \texttt{BLS12-381}) and $p \equiv 1 \pmod 4$ ($\delta = -5$, e.g., \texttt{BLS12-377}).
+
+For a quartic extension $\Fpppp = \Fp[w]/(w^4 - \gamma)$ with $p \equiv 1 \pmod 4$ and $\gamma \in \Fp^\times$ non-square (e.g., $\gamma = -13$ on \texttt{BLS24-315}), set $u = w^2$ so $\Fpp = \Fp[u]/(u^2 - \gamma)$. Letting $c_w := \gamma^{(p-1)/4} \in \Fp^\times$, we have $c_w^2 = \gamma^{(p-1)/2} = -1$ (so $c_w$ is a primitive $4$-th root of unity in $\Fp^\times$). The order-$4$ Frobenius generator $\sigma_1 := \Frob_p$ and its order-$2$ square $\sigma_2 := \Frob_{p^2}$ act on $a = a_0 + a_1 w + a_2 w^2 + a_3 w^3 \in \Fpppp$ by
+\begin{align}
+\Frob_p(a) &= a_0 + (c_w a_1) w - a_2 w^2 - (c_w a_3) w^3, \label{eq:frob1}\\
+\Frob_{p^2}(a) &= a_0 - a_1 w + a_2 w^2 - a_3 w^3. \label{eq:frob2}
+\end{align}
+Hence $\Frob_{p^2}$ is an involution with fixed field $\Fpp = \operatorname{span}_{\Fp}\{1, w^2\}$, whereas $\Frob_p$ has order~$4$ with fixed field $\Fp$.
+
+\subsection{Gaudry's \SymS{} Baseline and the Failure of \SymNorm{}}
+In Gaudry's $m=2$ Weil-descent index calculus~\cite{Gaudry09} over $E'(\Fqq)$, one defines the abscissa factor base
+\[
+\FBx := \bigl\{ P_t = (t, y_t) \in E'(\Fqq) : t \in \Fq,\; t^3 + B' \in (\Fqq^\times)^2 \bigr\} / \{\pm 1\},
+\]
+of size $|\FBx| \approx q/2$. Given a target $R = (x_R, y_R) \in E'(\Fqq)$, splitting $P_1 + P_2 = R$ with $P_1, P_2 \in \FBx$ uses Semaev's third summation polynomial~\cite{Semaev04}:
+\begin{equation}
+\label{eq:s3}
+S_3(x_1, x_2, x_R) = (x_1 - x_2)^2 x_R^2 - 2\bigl((x_1 + x_2)(x_1 x_2) + 2B'\bigr)x_R + (x_1 x_2)^2 - 4B'(x_1 + x_2) = 0.
+\end{equation}
+In elementary symmetric variables $s_1 = x_1 + x_2 \in \Fq$, $s_2 = x_1 x_2 \in \Fq$, $S_3 = (s_1^2 - 4s_2)x_R^2 - 2(s_1 s_2 + 2B')x_R + s_2^2 - 4B' s_1 = 0$ decomposes along $\{1, u\}$ into two quadratic equations $A(s_1, s_2) = B(s_1, s_2) = 0$ over $\Fq$ of B\'ezout degree $2 \times 2 = 4$.
+
+\begin{remark}[Why Abscissa Norm-Folding (\SymNorm{}) Fails]
+To capture the cubic automorphism $\phi(x, y) = (\zeta_3 x, y)$ using abscissae, one might attempt to restrict $T_i := x_i^3$ to a $1$-dimensional line $\theta \cdot \Fq$ ($\theta \in \Fqq^\times$). Eliminating $(x_1, x_2)$ from $S_3$ in favor of $(T_1, T_2)$ triples the degree from $2$ to $6$, exploding the B\'ezout volume from $4$ to $36$. Worse, if $\theta$ is aligned with $B'$ (e.g., $B' = 4(1+u)$ and $\theta = 1+u$ on \texttt{BLS12-381}-type curves), then for every $T = t(1+u) \in \theta \Fq$, we have $T + B' = (t + 4)(1+u)$, whose quadratic character in $\Fqq^\times$ is $\chi_2(T+B') = \chi_2(t+4)\chi_2(1+u) = (+1)(-1) = -1$ because every element of $\Fq^\times$ is a square in $\Fqq^\times$ while $\xi = 1+u$ is a non-square! Hence $y^2 = T + B'$ has \emph{zero} solutions on the entire slice ($|\FBT| = 0$).
+\end{remark}
+
+% ==============================================================================
+\section{Ordinate Summation Polynomial $Y_3$ and Radical-Free Recovery}
+\label{sec:symy3}
+% ==============================================================================
+
+Because $\phi(x, y) = (\zeta_3 x, y)$ leaves the $y$-coordinate invariant, the six points of a generic $\mu_6$-orbit $\{(\zeta_3^j x, \pm y) : j \in \{0,1,2\}\}$ project onto just two opposite ordinates $\pm y$. Defining the factor base by an ordinate slice $y \in \Fq$ therefore folds the entire $\mu_6$-orbit automatically while avoiding any degree-$6$ blowup.
+
+\subsection{Universal $Y_3$ Identity and Explicit Symmetric Expansion}
+
+\begin{theorem}[Universal $Y_3$ Ordinate Summation Polynomial and Non-Degenerate $\theta=1$ Slice]
+\label{thm:y3}
+Let $E'(\Fqq) : y^2 = x^3 + B'$ with $B' \in \Fqq^\times$ and $\operatorname{char}(\Fq) > 3$. Let $P_i = (x_i, y_i) \in E'(\Fqq) \setminus \{\OO\}$ ($i=1,2,3$) satisfy $P_1 + P_2 + P_3 = \OO$, and define the elementary symmetric polynomials in the ordinates $e_1 = y_1 + y_2 + y_3$, $e_2 = y_1 y_2 + y_1 y_3 + y_2 y_3$, $e_3 = y_1 y_2 y_3$. Then:
+\begin{equation}
+\label{eq:y3}
+Y_3(y_1, y_2, y_3; B') := e_2\bigl(e_2 + 9 B'\bigr)^2 - 27\bigl(e_3 + B' e_1\bigr)^2 = 0
+\end{equation}
+holds identically for all $B' \in \Fqq^\times$ ($22$ monomials in $(y_1, y_2, y_3)$, total degree~$6$, and degree~$d=3$ in the symmetric variables $s_1 = y_1 + y_2$, $s_2 = y_1 y_2$). Furthermore, whenever $B' \in \Fqq \setminus \Fq$, the trivial ordinate slice $\theta = 1$ ($y_1, y_2 \in \Fq$) satisfies $\theta^2 / B' = 1/B' \notin \Fq$, preventing lock-in onto any $\Fq$-rational subcurve and yielding a zero-dimensional Weil-descent system $A(s_1, s_2) = B(s_1, s_2) = 0$ over $\Fq$ of B\'ezout volume $\mathrm{vdim} = 9$ and degree of regularity $d_{\mathrm{reg}} = 5$.
+\end{theorem}
+
+\begin{proof}
+Because $P_1 + P_2 + P_3 = \OO$ with $P_i \neq \OO$, the three points are collinear on an affine line. If $y_1 = y_2 = y_3 = c$ (a horizontal line), then $c^2 = B'$, $e_1 = 3c$, $e_2 = 3c^2 = 3B'$, $e_3 = c^3 = cB'$, and $e_2(e_2+9B')^2 - 27(e_3+B'e_1)^2 = 3B'(12B')^2 - 27(4cB')^2 = 432(B')^3 - 432c^2(B')^2 = 0$. Similarly, a vertical tangent at a $2$-torsion point has $y_i=0$, whence $e_1=e_2=e_3=0$. In all remaining cases, the line is non-horizontal and non-vertical, so it takes the form $x = a(y + v)$ with $a \in \Fqq^\times$ and $v \in \Fqq$. Substituting $x = a(y+v)$ into $x^3 - y^2 + B' = 0$ gives the monic cubic in $y$:
+\begin{equation}
+\label{eq:cubic-y}
+y^3 + \Bigl(3v - \frac{1}{a^3}\Bigr)y^2 + 3v^2 y + \Bigl(v^3 + \frac{B'}{a^3}\Bigr) = 0,
+\end{equation}
+whose roots are $y_1, y_2, y_3$. By Vieta's formulas, letting $\tau := 1/a^3$:
+\[
+-e_1 = 3v - \tau, \qquad e_2 = 3v^2, \qquad -e_3 = v^3 + B'\tau.
+\]
+Eliminating $\tau = 3v + e_1$ from the third relation gives
+\[
+-e_3 = v^3 + B'(3v + e_1) = v\cdot \frac{e_2}{3} + 3B'v + B'e_1 = \frac{v}{3}(e_2 + 9B') + B'e_1,
+\]
+and hence
+\begin{equation}
+\label{eq:v-linear}
+v(e_2 + 9B') = -3(e_3 + B'e_1).
+\end{equation}
+Squaring~\eqref{eq:v-linear} and substituting $3v^2 = e_2$ yields
+\[
+\frac{e_2}{3}(e_2 + 9B')^2 = 9(e_3 + B'e_1)^2 \iff e_2(e_2 + 9B')^2 - 27(e_3 + B'e_1)^2 = 0.
+\]
+Expanding in $s_1 = y_1 + y_2$ and $s_2 = y_1 y_2$ via $e_1 = s_1 + y_3$, $e_2 = s_2 + y_3 s_1$, $e_3 = y_3 s_2$, we obtain the explicit degree-$3$ bivariate form over $\Fqq$:
+\begin{equation}
+\label{eq:y3-s1s2}
+\begin{aligned}
+Y_3(s_1, s_2; y_3, B') &= s_2^3 + 3 y_3 s_1 s_2^2 + 3 y_3^2 s_1^2 s_2 + y_3^3 s_1^3 \\
+&\quad + \bigl(18 B' - 27 y_3^2\bigr) s_2^2 + \bigl(36 B' y_3 - 54 B' y_3\bigr) s_1 s_2 + \bigl(18 B' y_3^2 - 27 (B')^2\bigr) s_1^2 \\
+&\quad + \bigl(81 (B')^2 - 54 B' y_3^2\bigr) s_2 + \bigl(81 (B')^2 y_3 - 54 (B')^2 y_3\bigr) s_1 - 27 (B')^2 y_3^2,
+\end{aligned}
+\end{equation}
+which simplifies to
+\begin{equation}
+\label{eq:y3-clean}
+\begin{aligned}
+Y_3(s_1, s_2; y_3, B') &= (s_2 + y_3 s_1)^3 + 9\bigl(2B' - 3y_3^2\bigr) s_2^2 - 18 B' y_3 s_1 s_2 + 9 B'\bigl(2y_3^2 - 3B'\bigr) s_1^2 \\
+&\quad + 27 B'\bigl(3B' - 2y_3^2\bigr) s_2 + 27 (B')^2 y_3 s_1 - 27 (B')^2 y_3^2.
+\end{aligned}
+\end{equation}
+Notice that the coefficient of $s_2^2$ is $18 B' - 27 y_3^2$, the coefficient of $s_1^2$ is $18 B' y_3^2 - 27(B')^2$, and the coefficient of $s_2$ is $81(B')^2 - 54 B' y_3^2$. Writing $Y_3 = A(s_1, s_2) + u B(s_1, s_2)$ over $\{1, u\}$: whenever $B' \notin \Fq$, the imaginary component $B(s_1, s_2)$ is non-trivial even when $y_3 \in \Fq$ (unlike the rational case $B' \in \Fq$, where $y_3 \in \Fq$ would force $B \equiv 0$). For a generic target $y_3 \in \Fqq \setminus \Fq$, both $A$ and $B$ have total degree~$3$ with independent homogeneous cubic parts, forming a zero-dimensional complete intersection with B\'ezout volume $\mathrm{vdim} = 3 \times 3 = 9$ and Macaulay regularity $d_{\mathrm{reg}} = 3 + 3 - 1 = 5$ (independently confirmed in \texttt{Singular}).
+\end{proof}
+
+\subsection{Radical-Free Rational Abscissa Recovery and Degeneracy Bound}
+
+A crucial algorithmic advantage of $Y_3$ is that equation~\eqref{eq:v-linear} recovers $(x_1, x_2)$ purely rationally---completely avoiding expensive Tonelli--Shanks / Adleman--Manders--Miller cube roots in $\Fqq$.
+
+\begin{theorem}[Radical-Free Rational Abscissa Recovery and Zero Twist Loss]
+\label{thm:radicalfree}
+Let $R = (x_R, y_R) \in E'(\Fqq) \setminus \{\OO\}$, set $y_3 = -y_R$, and suppose $(y_1, y_2) \in \Fq^2$ satisfies $Y_3(y_1, y_2, y_3; B') = 0$ with $e_2 + 9B' \neq 0$ and $y_3 + v \neq 0$, where
+\begin{equation}
+\label{eq:rec}
+v := -\frac{3(e_3 + B'e_1)}{e_2 + 9B'}, \qquad a := \frac{x_R}{y_3 + v}, \qquad (x_1, x_2) := \bigl(a(y_1 + v),\, a(y_2 + v)\bigr).
+\end{equation}
+Then $(x_1, y_1)$ and $(x_2, y_2)$ uniquely satisfy the curve equation $x_i^3 = y_i^2 - B'$ and the exact group law $(x_1, y_1) + (x_2, y_2) = R$ over $E'(\Fqq)$, without extracting any cube root in $\Fqq$. Moreover, the exceptional locus $(e_2 + 9B' = 0) \cup (y_3 + v = 0)$ occurs with probability $O(1/q^2)$ for random targets $R$.
+\end{theorem}
+
+\begin{proof}
+By~\eqref{eq:y3} and the definition of $v$, we have $3v^2 = e_2$. From $e_2(e_2 + 9B')^2 = 27(e_3 + B'e_1)^2$, the three ordinates $y_1, y_2, y_3$ are the roots of the monic cubic
+\[
+(y - y_1)(y - y_2)(y - y_3) = y^3 - e_1 y^2 + 3v^2 y - e_3 = 0.
+\]
+Setting $\tau := 3v + e_1$, the identity~\eqref{eq:v-linear} rearranges to $-e_3 = v^3 + B'\tau$, so the cubic matches~\eqref{eq:cubic-y}:
+\[
+(y + v)^3 - \tau(y^2 - B') = 0 \quad \text{for } y \in \{y_1, y_2, y_3\}.
+\]
+Evaluating at $y = y_3 = -y_R$ and using $x_R^3 = y_R^2 - B' = y_3^2 - B'$ gives $(y_3 + v)^3 = \tau x_R^3$. Since $y_3 + v \neq 0$, the ratio $a = x_R / (y_3 + v)$ satisfies $a^3 = \tau^{-1}$. Therefore, for $i \in \{1, 2\}$,
+\[
+x_i^3 = a^3(y_i + v)^3 = \tau^{-1} \cdot \tau(y_i^2 - B') = y_i^2 - B'.
+\]
+Finally, the points $(x_1, y_1)$, $(x_2, y_2)$, and $(x_R, -y_R) = -R$ all lie on the same line $x = a(y+v)$, proving $(x_1, y_1) + (x_2, y_2) = R$ with zero twist ambiguity. For the exceptional locus: $e_2 + 9B' = 0$ together with $Y_3 = 0$ forces $e_3 + B'e_1 = 0$, which restricts $y_3$ to finitely many values; similarly, $y_3 + v = 0$ forces $x_R = 0$ ($3$-torsion, at most $2$ points on $E'(\Fqq)$). Hence the failure probability is $O(1/q^2)$.
+\end{proof}
+
+\subsection{Factor-Base Compression ($3.0\times$), Splitting Probability, and $O(1)$ Orbit Detection}
+
+We define the ordinate factor base on the $\theta = 1$ slice as
+\[
+\FBy := \bigl\{ P_t = (x_{\mathrm{can}}(t), t) \in E'(\Fqq) : t \in \{1, \dots, (q-1)/2\},\; t^2 - B' \in (\Fqq^\times)^3 \bigr\},
+\]
+where $x_{\mathrm{can}}(t)$ is any fixed cube root of $t^2 - B'$.
+
+\begin{proposition}[$3.0\times$ Compression with Preserved Poisson Splitting Rate]
+\label{prop:compression}
+For $q \equiv 1 \pmod 3$ and $B' \in \Fqq \setminus \Fq$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item $|\FBy| = \frac{q}{6} + O(\sqrt{q})$, giving an exact compression ratio $|\FBx|/|\FBy| \to 3.0\times$.
+  \item Under the uniform random-sum heuristic, the splitting probability of a random point $R \in E'(\Fqq)$ into two $\mu_6$-orbit elements of $\FBy$ remains invariant at $P_{\mathrm{split}} \approx 1 - e^{-1/2} \approx 0.3935$---identical to \SymS{}.
+  \item Consequently, \SymY{} requires $3.0\times$ fewer random-walk steps than \SymS{} to collect a full-rank relation matrix.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Since $3 \mid (q^2 - 1)$ and $t \mapsto t^2 - B'$ avoids zero ($B' \notin \Fq$), character-sum bounds over the Artin--Schreier/Kummer curve $z^3 = t^2 - B'$ give $|\{t \in \{1,\dots,(q-1)/2\} : t^2 - B' \in (\Fqq^\times)^3\}| = \frac{q-1}{6} + O(\sqrt{q})$.
+(2) Each canonical representative $P_t \in \FBy$ represents a full $\mu_6$-orbit of $6$ distinct points $\{(\zeta_3^j x_{\mathrm{can}}(t), \pm t) : j \in \{0,1,2\}\}$, so the union of orbits contains $6 |\FBy| \approx q$ points---the \emph{exact same} total number of points as the union of $\{\pm 1\}$-orbits $2 |\FBx| \approx q$ in \SymS{}! Thus the expected number of unordered pairs summing to a fixed $R \in E'(\Fqq)$ is $\lambda = \binom{6|\FBy|}{2} / \#E'(\Fqq) \approx \frac{q^2/2}{q^2} = \frac{1}{2}$, yielding the Poisson($\lambda = 1/2$) hit probability $P_{\mathrm{split}} = 1 - e^{-1/2} \approx 0.3935$.
+(3) Because $|\FBy| \approx |\FBx|/3$ while $P_{\mathrm{split}}$ is unchanged, the expected number of walk steps drops by $3.0\times$.
+\end{proof}
+
+During factor-base construction, we precompute and store $x_{\mathrm{can}}(t)^{-1} \in \Fqq^\times$ in the lookup table alongside the column index $\mathrm{col}[t]$. Whenever \Cref{thm:radicalfree} returns $(x_1, x_2)$ for ordinates $(v_1, v_2) \in \Fq^2$, we fold $v_i \mapsto (t_i, s_i)$ via $t_i = \min(v_i, q - v_i)$, $s_i = +1$ if $v_i \le (q-1)/2$ else $-1$, and compute a \emph{single} $\Fqq$ multiplication $\rho_i = x_i \cdot x_{\mathrm{can}}(t_i)^{-1} \in \{1, \zeta_3, \zeta_3^2\}$, identifying the exact $\mu_6$-orbit action $P_i = [s_i]\phi^{p_i}(P_{t_i})$ in $O(1)$ time.
+
+% ==============================================================================
+\section{The Skew-Hermitian Rank-12 Pencil Theorem and Order-4 Galois Collapse}
+\label{sec:pencil}
+% ==============================================================================
+
+We now turn to the bilinear matrix-pencil formulation of $X(P_1 + \phi(P_2))$ used in inversion-free Weil descent and bucket-collision cryptanalysis.
+
+\subsection{Rank-4 $\Pthree$ Bilinear Matrix Pencil and Anti-Hermitian Breakdown}
+Embed a point $P = (x, y) \in E'(\Fqq)$ into $\Pthree(\Fqq)$ via $\Psi(P) := (1, x, y, x^2)^\top$. Writing $\beta := \zeta_3 \in \Fq^\times$ (so $\beta^3 = 1$, $\beta^2 + \beta + 1 = 0$), let $P_1 = (x_1, y_1)$ and $\phi(P_2) = (\beta x_2, y_2)$. Using $y_1^2 = x_1^3 + B'$ and $y_2^2 = x_2^3 + B' = (\beta x_2)^3 + B'$, the chord-and-tangent formula gives:
+\[
+X\bigl(P_1 + \phi(P_2)\bigr) = \frac{(y_2 - y_1)^2}{(\beta x_2 - x_1)^2} - x_1 - \beta x_2
+= \frac{(x_1^3 + x_2^3 + 2B' - 2y_1 y_2) - (x_1 + \beta x_2)(\beta^2 x_2^2 - 2\beta x_1 x_2 + x_1^2)}{(\beta x_2 - x_1)^2}.
+\]
+Because $\beta^3 = 1$, the cubic terms $x_1^3$ and $\beta^3 x_2^3 = x_2^3$ cancel identically, leaving the exact bilinear Rank-$4$ $\Pthree$ matrix pencil $X(P_1 + \phi(P_2)) = A(P_1, P_2) / D(P_1, P_2)$:
+\begin{align}
+A(P_1, P_2) &= \Psi(P_1)^\top W_A(B') \Psi(P_2) = 2B' + \beta^2 x_1 x_2^2 - 2 y_1 y_2 + \beta x_1^2 x_2, \label{eq:pencil-A}\\
+D(P_1, P_2) &= \Psi(P_1)^\top W_D \Psi(P_2) = \beta^2 x_2^2 - 2\beta x_1 x_2 + x_1^2, \label{eq:pencil-D}
+\end{align}
+with $4\times 4$ matrices
+\[
+W_A(B') = \begin{pmatrix}
+  2B' & 0 & 0 & 0 \\
+  0 & 0 & 0 & \beta^2 \\
+  0 & 0 & -2 & 0 \\
+  0 & \beta & 0 & 0
+\end{pmatrix}, \qquad
+W_D = \begin{pmatrix}
+  0 & 0 & 0 & \beta^2 \\
+  0 & -2\beta & 0 & 0 \\
+  0 & 0 & 0 & 0 \\
+  1 & 0 & 0 & 0
+\end{pmatrix}.
+\]
+Direct expansion of the $4\times 4$ determinant along row~$3$ (entry $-2$) yields the curve polynomial:
+\[
+\det\bigl(W_A(B') - u W_D\bigr) = -2 \det\begin{pmatrix}
+  2B' & 0 & -u\beta^2 \\
+  0 & 2u\beta & \beta^2 \\
+  -u & \beta & 0
+\end{pmatrix}
+= -2\bigl(-2B' \beta^3 - 2 u^3 \beta^3\bigr) = 4(u^3 + B').
+\]
+
+\begin{theorem}[Anti-Hermitian Breakdown on the Plain Subfield Slice $X \in \Fq$]
+\label{thm:breakdown}
+Let $B' = B'_0 + B'_1 u \in \Fqq \setminus \Fq$ ($B'_1 \neq 0$) over $\Fqq = \Fq[u]/(u^2 - \delta)$, and decompose $A = A_0 + A_1 u$, $D = D_0 + D_1 u$ over $\Fq$. Then:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item The component bilinear forms satisfy $\rank_{\Fq}(D_0) = \rank_{\Fq}(D_1) = 4$, $\rank_{\Fq}(A_1) = 7$, and $\rank_{\Fq}(A_0) = 7$ if $B'_0 \neq 0$ (or $\rank_{\Fq}(A_0) = 6$ if $B'_0 = 0$, i.e., purely imaginary $B'$ as in \texttt{BLS12-377}). Thus the naive Kronecker upper bound for the plain subfield constraint
+  \begin{equation}
+  \label{eq:delta1}
+  \Delta_1(P_1, P_2) := A(P_1, P_2)\overline{D(P_1, P_2)} - \overline{A(P_1, P_2)} D(P_1, P_2) = 0
+  \end{equation}
+  is $r_{A_0} r_{D_1} + r_{A_1} r_{D_0} = 56$ when $B'_0 \neq 0$ (and $52$ when $B'_0 = 0$).
+  \item Whereas $B' \in \Fq$ collapses $\rank_{\Fq}(\Delta_1)$ to $12$, whenever $\overline{B'} \neq B'$ the constant-term cross product $2B'\bar{D} - 2\overline{B'}D$ leaves three independent monomials $\{1, x_2, x_2^2\}$ uncanceled, elevating the exact rank to $\rank_{\Fq}(\Delta_1) = 15$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $D = (\beta x_2 - x_1)^2$ over $\{1, u\}$ produces two $\Fq$-quadratic forms of rank~$4$ each in the coordinates of $(x_1, x_2)$ (spanning $\{1, x_{1,0}, x_{1,1}, x_{1,0}^2+\delta x_{1,1}^2\}$ on the left). Expanding $A$ produces three pairs of bilinear terms ($\beta^2 x_1 x_2^2$, $\beta x_1^2 x_2$, $-2y_1 y_2$, contributing $2+2+2=6$ independent rank-$1$ products to each of $A_0, A_1$) plus the constant $2B'_0$ in $A_0$ and $2B'_1$ in $A_1$. Hence $\rank_{\Fq}(A_1) = 7$, while $\rank_{\Fq}(A_0) = 7$ iff $B'_0 \neq 0$ and $6$ iff $B'_0 = 0$. The imaginary part of $\Delta_1$ is $2u(A_1 D_0 - A_0 D_1)$, giving the naive Kronecker bound $r_{A_0} r_{D_1} + r_{A_1} r_{D_0} \in \{52, 56\}$. Splitting $A = A_{\mathrm{hom}} + 2B'$, the homogeneous part $A_{\mathrm{hom}}\bar{D} - \overline{A_{\mathrm{hom}}}D$ has $\Fq$-rank $12$ by the special case $b_0=0$ of \Cref{thm:skew12} below. The remainder $2(B'\bar{D} - \overline{B'}D)$ equals $2B'(\bar{\beta}^2 \bar{x}_2^2 - 2\bar{\beta}\bar{x}_1\bar{x}_2 + \bar{x}_1^2) - \text{conj.}$; when $B' \in \Fq$, the terms $2B'\bar{x}_1^2$, $-4B'\bar{\beta}\bar{x}_1\bar{x}_2$, and $2B'\bar{\beta}^2\bar{x}_2^2$ merge into the $6$-term factorization, whereas for $B' \notin \Fq$ the ratio $\overline{B'}/B' \neq 1$ prevents merging and appends $3$ linearly independent rank-$1$ contributions, yielding exact rank $12 + 3 = 15$.
+\end{proof}
+
+\subsection{The Skew-Hermitian Rank-12 Collapse Theorem}
+
+To restore Rank-$12$ collapse on genuine sextic twists ($B' \notin \Fq$), we rotate the subfield line $X \in \Fq$ to a twisted $1$-dimensional $\Fq$-subspace $X \in \alpha \cdot \Fq$ ($\alpha \in \Fqq^\times$). Clearing denominators gives the skew-Hermitian condition
+\begin{equation}
+\label{eq:delta-alpha}
+\Delta_\alpha(P_1, P_2) := \bar{\alpha}\, A(P_1, P_2)\overline{D(P_1, P_2)} - \alpha\, \overline{A(P_1, P_2)} D(P_1, P_2) = 0.
+\end{equation}
+
+\begin{theorem}[Skew-Hermitian Rank-12 Pencil Collapse]
+\label{thm:skew12}
+Let $E'(\Fqq) : y^2 = x^3 + B'$ with $B' \in \Fqq^\times$ and $\alpha \in \Fqq^\times$.
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{(Necessary and Sufficient Condition \& 6-Term Radical-Free Identity):} One has $\rank_{\Fq}(\Delta_\alpha) = 12$ \emph{if and only if}
+  \begin{equation}
+  \label{eq:b0-cond}
+  b_0 := \frac{B'}{\alpha^3} \in \Fq^\times.
+  \end{equation}
+  Under~\eqref{eq:b0-cond}, setting $\tilde{x}_i := x_i / \alpha$, $N(\alpha) := \alpha\bar{\alpha} \in \Fq^\times$, and $|\beta|^2 := \beta\bar{\beta}$, the following $6$-term closed-form Skew-Hermitian identity holds identically without any square roots:
+  \begin{equation}
+  \label{eq:6term}
+  \Delta_\alpha(P_1, P_2) = N(\alpha)^3 \sum_{s=1}^{6} \Bigl(\widetilde{\phi}_s(P_1)\widetilde{\psi}_s(P_2) - \overline{\widetilde{\phi}_s(P_1)\widetilde{\psi}_s(P_2)}\Bigr),
+  \end{equation}
+  where
+  \begin{equation}
+  \label{eq:6term-defs}
+  \begin{aligned}
+  \widetilde{\phi}_1 &= \tilde{x}_1 + \frac{1}{4b_0}\tilde{x}_1^2 \bar{\tilde{x}}_1^2, &
+  \widetilde{\psi}_1 &= |\beta|^4 \tilde{x}_2^2 \bar{\tilde{x}}_2^2 + 4 b_0 \beta \tilde{x}_2, \\
+  \widetilde{\phi}_2 &= \tilde{x}_1^2 + 2\tilde{x}_1 \bar{\tilde{x}}_1, &
+  \widetilde{\psi}_2 &= \beta\bar{\beta}^2 \tilde{x}_2 \bar{\tilde{x}}_2^2 - 2 b_0, \\
+  \widetilde{\phi}_3 &= \tilde{x}_1 \bar{\tilde{x}}_1^2 - 2 b_0, &
+  \widetilde{\psi}_3 &= \beta^2 \tilde{x}_2^2 + 2|\beta|^2 \tilde{x}_2 \bar{\tilde{x}}_2, \\
+  \widetilde{\phi}_4 &= \alpha^{-3} y_1, &
+  \widetilde{\psi}_4 &= -2\bar{\beta}^2 y_2 \bar{\tilde{x}}_2^2, \\
+  \widetilde{\phi}_5 &= \alpha^{-3} y_1 \bar{\tilde{x}}_1, &
+  \widetilde{\psi}_5 &= 4\bar{\beta} y_2 \bar{\tilde{x}}_2, \\
+  \widetilde{\phi}_6 &= \alpha^{-3} y_1 \bar{\tilde{x}}_1^2, &
+  \widetilde{\psi}_6 &= -2 y_2.
+  \end{aligned}
+  \end{equation}
+  \item \textbf{(Universal Existence for All $q \equiv 1 \pmod 3$ BN/BLS12 Curves):} Whenever $q \equiv 1 \pmod 3$, we have $\gcd(3, q+1) = 1$, so cubing is an automorphism of $\Fqq^\times / \Fq^\times$. Even when $B'$ is a genuine sextic non-residue, the explicit closed-form choice
+  \begin{equation}
+  \label{eq:alpha-opt}
+  \alpha_{\mathrm{opt}} := (B')^{(q+2)/3} \implies b_0 = \frac{B'}{\alpha_{\mathrm{opt}}^3} = (B')^{-(q+1)} = \Norm_{\Fqq/\Fq}(B')^{-1} \in \Fq^\times
+  \end{equation}
+  universally restores exact Rank-$12$ collapse ($56 \to 12$, or $52 \to 12$ when $\operatorname{Re}(B')=0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Substitute $x_i = \alpha \tilde{x}_i$ and $B' = \alpha^3 b_0$ into~\eqref{eq:pencil-A}--\eqref{eq:pencil-D}:
+\[
+A(P_1, P_2) = \alpha^3 \underbrace{\bigl(2b_0 + \beta^2 \tilde{x}_1 \tilde{x}_2^2 + \beta \tilde{x}_1^2 \tilde{x}_2\bigr)}_{\widetilde{A}_x} - 2 y_1 y_2, \qquad
+D(P_1, P_2) = \alpha^2 \underbrace{\bigl(\beta^2 \tilde{x}_2^2 - 2\beta \tilde{x}_1 \tilde{x}_2 + \tilde{x}_1^2\bigr)}_{\widetilde{D}}.
+\]
+Multiplying by $\bar{\alpha}$ and $\overline{D} = \bar{\alpha}^2 \overline{\widetilde{D}}$ extracts the $\Fq$-rational factor $N(\alpha)^3 = (\alpha\bar{\alpha})^3 \in \Fq^\times$:
+\[
+\bar{\alpha} A \bar{D} = N(\alpha)^3 \Bigl(\widetilde{A}_x \overline{\widetilde{D}} - 2(\alpha^{-3} y_1) y_2 \overline{\widetilde{D}}\Bigr).
+\]
+Because $N(\alpha)^3 = \overline{N(\alpha)^3}$, the skew-Hermitian difference $\Delta_\alpha = \bar{\alpha} A \bar{D} - \alpha \bar{A} D$ splits cleanly into
+\begin{equation}
+\label{eq:split-xy}
+\Delta_\alpha = N(\alpha)^3 \Bigl[\bigl(\widetilde{A}_x \overline{\widetilde{D}} - \overline{\widetilde{A}_x} \widetilde{D}\bigr) - 2\bigl((\alpha^{-3} y_1) y_2 \overline{\widetilde{D}} - \overline{(\alpha^{-3} y_1) y_2} \widetilde{D}\bigr)\Bigr].
+\end{equation}
+Expanding $\overline{\widetilde{D}} = \bar{\beta}^2 \bar{\tilde{x}}_2^2 - 2\bar{\beta} \bar{\tilde{x}}_1 \bar{\tilde{x}}_2 + \bar{\tilde{x}}_1^2$ in the second bracket immediately produces the three anti-Hermitian terms $s = 4, 5, 6$ of~\eqref{eq:6term-defs}.
+
+For the first bracket, expand $\widetilde{A}_x \overline{\widetilde{D}}$ into its nine monomials:
+\begin{align*}
+\widetilde{A}_x \overline{\widetilde{D}}
+&= \bigl(2b_0 \bar{\beta}^2 \bar{\tilde{x}}_2^2 - 4b_0 \bar{\beta} \bar{\tilde{x}}_1 \bar{\tilde{x}}_2 + 2b_0 \bar{\tilde{x}}_1^2\bigr) \\
+&\quad + \bigl(|\beta|^4 \tilde{x}_1 \tilde{x}_2^2 \bar{\tilde{x}}_2^2 - 2\beta^2\bar{\beta} \tilde{x}_1 \bar{\tilde{x}}_1 \tilde{x}_2^2 \bar{\tilde{x}}_2 + \beta^2 \tilde{x}_1 \bar{\tilde{x}}_1^2 \tilde{x}_2^2\bigr) \\
+&\quad + \bigl(\beta\bar{\beta}^2 \tilde{x}_1^2 \tilde{x}_2 \bar{\tilde{x}}_2^2 - 2|\beta|^2 \tilde{x}_1^2 \bar{\tilde{x}}_1 \tilde{x}_2 \bar{\tilde{x}}_2 + \beta \tilde{x}_1^2 \bar{\tilde{x}}_1^2 \tilde{x}_2\bigr).
+\end{align*}
+Now compute $\sum_{s=1}^3 \widetilde{\phi}_s \widetilde{\psi}_s$:
+\begin{align*}
+\widetilde{\phi}_1 \widetilde{\psi}_1 &= |\beta|^4 \tilde{x}_1 \tilde{x}_2^2 \bar{\tilde{x}}_2^2 + 4b_0 \beta \tilde{x}_1 \tilde{x}_2 + \frac{|\beta|^4}{4b_0} \tilde{x}_1^2 \bar{\tilde{x}}_1^2 \tilde{x}_2^2 \bar{\tilde{x}}_2^2 + \beta \tilde{x}_1^2 \bar{\tilde{x}}_1^2 \tilde{x}_2,\\
+\widetilde{\phi}_2 \widetilde{\psi}_2 &= \beta\bar{\beta}^2 \tilde{x}_1^2 \tilde{x}_2 \bar{\tilde{x}}_2^2 - 2b_0 \tilde{x}_1^2 + 2\beta\bar{\beta}^2 \tilde{x}_1 \bar{\tilde{x}}_1 \tilde{x}_2 \bar{\tilde{x}}_2^2 - 4b_0 \tilde{x}_1 \bar{\tilde{x}}_1,\\
+\widetilde{\phi}_3 \widetilde{\psi}_3 &= \beta^2 \tilde{x}_1 \bar{\tilde{x}}_1^2 \tilde{x}_2^2 + 2|\beta|^2 \tilde{x}_1 \bar{\tilde{x}}_1^2 \tilde{x}_2 \bar{\tilde{x}}_2 - 2b_0 \beta^2 \tilde{x}_2^2 - 4b_0 |\beta|^2 \tilde{x}_2 \bar{\tilde{x}}_2.
+\end{align*}
+Subtracting the Frobenius conjugate of this sum, every $\Fq$-real term cancels identically---in particular, the quartic term $\frac{|\beta|^4}{4b_0} |\tilde{x}_1|^4 |\tilde{x}_2|^4$, as well as $-4b_0 |\tilde{x}_1|^2$ and $-4b_0 |\beta|^2 |\tilde{x}_2|^2$, vanish identically \emph{precisely because} $b_0 = \overline{b_0} \in \Fq^\times$! Meanwhile, because $b_0 = \overline{b_0}$, the conjugate of $+4b_0 \beta \tilde{x}_1 \tilde{x}_2$ is $+4b_0 \bar{\beta} \bar{\tilde{x}}_1 \bar{\tilde{x}}_2$ (matching $-4b_0 \bar{\beta}\bar{\tilde{x}}_1\bar{\tilde{x}}_2$ after sign reversal), the conjugate of $-2b_0 \tilde{x}_1^2$ gives $+2b_0 \bar{\tilde{x}}_1^2$, the conjugate of $-2b_0\beta^2 \tilde{x}_2^2$ gives $+2b_0 \bar{\beta}^2 \bar{\tilde{x}}_2^2$, and the cross-terms $2\beta\bar{\beta}^2 \tilde{x}_1\bar{\tilde{x}}_1 \tilde{x}_2\bar{\tilde{x}}_2^2$ and $2|\beta|^2 \tilde{x}_1\bar{\tilde{x}}_1^2 \tilde{x}_2\bar{\tilde{x}}_2$ match the conjugates of $-2\beta^2\bar{\beta}\tilde{x}_1\bar{\tilde{x}}_1\tilde{x}_2^2\bar{\tilde{x}}_2$ and $-2|\beta|^2 \tilde{x}_1^2\bar{\tilde{x}}_1\tilde{x}_2\bar{\tilde{x}}_2$ term-for-term.
+
+Each anti-Hermitian term $z(P_1) w(P_2) - \overline{z(P_1) w(P_2)} = 2u(z_0 w_1 + z_1 w_0)$ has $\Fq$-rank at most~$2$, so $6$ terms yield $\rank_{\Fq}(\Delta_\alpha) \le 12$, with equality on generic points of $E'$ because the six $\widetilde{\phi}_s$ (and $\widetilde{\psi}_s$) are $\Fqq$-linearly independent. Conversely, if $b_0 \notin \Fq^\times$, the mismatch $\overline{b_0} \neq b_0$ reintroduces the exact $3$-dimensional obstruction of \Cref{thm:breakdown}, forcing $\rank_{\Fq}(\Delta_\alpha) = 15$.
+
+Finally, for $q \equiv 1 \pmod 3$, $3 \mid (q + 2)$, so $(q+2)/3 \in \Z$. Thus $\alpha_{\mathrm{opt}} = (B')^{(q+2)/3}$ is well-defined and
+\[
+\frac{B'}{\alpha_{\mathrm{opt}}^3} = (B')^{1 - (q+2)} = (B')^{-(q+1)} = \Norm_{\Fqq/\Fq}(B')^{-1} \in \Fq^\times. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Impossibility Boundaries: $q \equiv 2 \pmod 3$ and $\Fqqq$ Cubic Twists]
+\label{thm:impossibility}
+\leavevmode
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item If $q \equiv 2 \pmod 3$ and $B' \in \Fqq^\times \setminus (\Fqq^\times)^3$ is a genuine cubic/sextic twist constant, then \emph{no} $\alpha \in \Fqq^\times$ satisfies $B'/\alpha^3 \in \Fq^\times$, and every coset $[\alpha] \in \Fqq^\times/\Fq^\times$ yields $\rank_{\Fq}(\Delta_\alpha) = 15$.
+  \item Over a cubic extension $\Fqqq/\Fq$ with $q \equiv 1 \pmod 3$, if $B' \in \Fqqq^\times \setminus (\Fqqq^\times)^3$, then \emph{no} $\alpha \in \Fqqq^\times$ satisfies $B'/\alpha^3 \in \Fq^\times$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) A scaling factor $\alpha \in \Fqq^\times$ satisfies $B'/\alpha^3 \in \Fq^\times$ iff $(B'/\alpha^3)^{q-1} = 1$, i.e., $(B')^{q-1} = (\alpha^{q-1})^3$ inside the norm-$1$ cyclic subgroup $U_{q+1} = \{z \in \Fqq^\times : z^{q+1} = 1\}$ of order $q+1$. When $q \equiv 2 \pmod 3$, we have $3 \mid (q+1)$, so cubing maps $U_{q+1}$ onto its unique index-$3$ subgroup $U_{q+1}^3$. Because $q-1 \not\equiv 0 \pmod 3$, $B' \notin (\Fqq^\times)^3$ implies $(B')^{(q^2-1)/3} \neq 1$, whence $((B')^{q-1})^{(q+1)/3} \neq 1$, so $(B')^{q-1} \notin U_{q+1}^3$. Exhaustive computational verification on $q = 107$, $B' = g_2$ confirms that all $108/108$ cosets in $\mathbb{F}_{107^2}^\times / \mathbb{F}_{107}^\times$ yield rank~$\{15\}$.
+
+(2) Similarly, over $\Fqqq$, $B'/\alpha^3 \in \Fq^\times$ iff $(B')^{q-1}$ is a cube in the group of order $q^2 + q + 1$. When $q \equiv 1 \pmod 3$, we have $q^2 + q + 1 \equiv 1 + 1 + 1 \equiv 0 \pmod 3$, so $3 \mid (q^2 + q + 1)$ and cubing is again non-surjective, obstructing every genuine cubic non-residue $B' \notin (\Fqqq^\times)^3$. Thus universal Skew-Hermitian recovery is a structural property specific to even-degree extensions over $q \equiv 1 \pmod 3$.
+\end{proof}
+
+\subsection{Order-4 Frobenius Skew-Galois Collapse over $\Fpppp$ (\texttt{BLS24-315})}
+\label{sec:bls24}
+
+For embedding degree $k = 24$ curves such as \texttt{BLS24-315}~\cite{ElHousniGuillevic22}, $\Gtwo$ lives on a sextic twist $E'(\Fpppp) : y^2 = x^3 + B'$ over the degree-$4$ extension $\Fpppp/\Fp$ with $p \equiv 1 \pmod{12}$. The cyclic Galois group $\operatorname{Gal}(\Fpppp/\Fp) = \langle \Frob_p \rangle \cong \Z/4\Z$ offers \emph{two} natural descent layers:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Layer~A ($\Fpppp/\Fpp$, involution $\sigma_2 := \Frob_{p^2}$):} Applying \Cref{thm:skew12} with $q = p^2 \equiv 1 \pmod 3$ immediately yields $\alpha_{4/2} := (B')^{(p^2+2)/3}$, giving $b_0^{(4/2)} = B'/\alpha_{4/2}^3 = \Norm_{\Fpppp/\Fpp}(B')^{-1} \in \Fpp^\times$ and exact $\Fpp$-rank collapse $52 \to 15 \to 12$ (for purely imaginary $B'=1/w$, where $\operatorname{Re}_{\Fpp}(B')=0$).
+  \item \textbf{Layer~B ($\Fpppp/\Fp$, order-$4$ generator $\sigma_1 := \Frob_p$):} Since $\sigma_1^2 \neq \mathrm{id}$, the standard conjugate-difference form $z - z^{\sigma_1}$ does \emph{not} cancel terms like $\tilde{x}_1^2 (\tilde{x}_1^{\sigma_1})^2$! Nonetheless, we prove that an exact $6$-pair \emph{symmetric-swap} Skew-Galois identity collapses the $\Fpppp$-rank from $15 \to 12$, collapses the $44\times 44$ $\Fp$-coordinate rank spectrum $[36,36,36,39] \to [36,36,36,36]$, and even acts simultaneously on Layer~A.
+\end{itemize}
+
+\begin{theorem}[Order-4 Frobenius Skew-Galois Rank-12 Collapse over $\Fpppp$]
+\label{thm:galois4}
+Let $p \equiv 1 \pmod 3$, let $E'(\Fpppp) : y^2 = x^3 + B'$ ($B' \in \Fpppp^\times$), and write $z^p := \Frob_p(z)$ for the order-$4$ Frobenius automorphism. Define the twisted Frobenius difference
+\begin{equation}
+\label{eq:H1-alpha}
+H^{(1)}_\alpha(P_1, P_2) := \alpha^p A(P_1, P_2) D(P_1, P_2)^p - \alpha A(P_1, P_2)^p D(P_1, P_2).
+\end{equation}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item Since $p \equiv 1 \pmod 3$, we have $p^3 + p^2 + p \equiv 0 \pmod 3$ and $p^4 - 1 \equiv 0 \pmod 3$, so the exponent $e_{4/1} := \frac{p^4 - 1 - (p^3 + p^2 + p)}{3}$ is a positive integer, and
+  \begin{equation}
+  \label{eq:alpha41}
+  \alpha_{4/1} := (B')^{e_{4/1}} \implies b_0^{(4/1)} := \frac{B'}{\alpha_{4/1}^3} = (B')^{1 + p + p^2 + p^3} = \Norm_{\Fpppp/\Fp}(B') \in \Fp^\times.
+  \end{equation}
+  \item Whenever $b_0 := B'/\alpha^3 \in \Fp^\times$ (in particular for $\alpha = \alpha_{4/1}$), define $\tilde{x}_i := x_i/\alpha$, $\tilde{x}_i^{\sharp} := x_i^p / \alpha^p$, and form the $6$ pairs $(\Phi_s(u, v, \tilde{y}), \Psi_s(u, v, y))$ using the exact algebraic templates~\eqref{eq:6term-defs} with $(\tilde{x}, \bar{\tilde{x}}, \alpha^{-3}y, y)$ replaced by $(u, v, \tilde{y}, y)$. Then the $6$-pair \emph{symmetric-swap Skew-Galois identity}
+  \begin{equation}
+  \label{eq:galois-6pair}
+  H^{(1)}_\alpha(P_1, P_2) = (\alpha \alpha^p)^3 \sum_{s=1}^{6} \Bigl(\Phi_s(\tilde{x}_1, \tilde{x}_1^\sharp, \alpha^{-3}y_1)\Psi_s(\tilde{x}_2, \tilde{x}_2^\sharp, y_2) - \Phi_s(\tilde{x}_1^\sharp, \tilde{x}_1, (\alpha^p)^{-3}y_1^p)\Psi_s(\tilde{x}_2^\sharp, \tilde{x}_2, y_2^p)\Bigr)
+  \end{equation}
+  holds identically over $\Fpppp$, collapsing $\rank_{\Fpppp}(H^{(1)}_\alpha)$ from $15$ (at $\alpha=1$) to $12$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), $(B')^{p^4-1} = 1$, so $B'/\alpha_{4/1}^3 = (B')^{1 - (p^4 - 1 - p^3 - p^2 - p)} = (B')^{1 + p + p^2 + p^3} = \Norm_{\Fpppp/\Fp}(B') \in \Fp^\times$. For (2), observe that $\beta = \zeta_3 \in \Fp^\times$ satisfies $\beta^p = \beta$, and $b_0 \in \Fp^\times$ satisfies $b_0^p = b_0$. Substituting $x_i = \alpha \tilde{x}_i$, $x_i^p = \alpha^p \tilde{x}_i^\sharp$, $B' = \alpha^3 b_0$, and $(B')^p = (\alpha^p)^3 b_0$ into~\eqref{eq:H1-alpha} yields
+\[
+H^{(1)}_\alpha = (\alpha\alpha^p)^3 \Bigl[\bigl(\widetilde{A}_x(\tilde{x}_1,\tilde{x}_2)\widetilde{D}(\tilde{x}_1^\sharp,\tilde{x}_2^\sharp) - \widetilde{A}_x(\tilde{x}_1^\sharp,\tilde{x}_2^\sharp)\widetilde{D}(\tilde{x}_1,\tilde{x}_2)\bigr) - 2\bigl(\alpha^{-3}y_1 y_2 \widetilde{D}(\tilde{x}_1^\sharp,\tilde{x}_2^\sharp) - (\alpha^p)^{-3}y_1^p y_2^p \widetilde{D}(\tilde{x}_1,\tilde{x}_2)\bigr)\Bigr].
+\]
+Crucially, this expression is \emph{anti-symmetric under the formal involution swap} $(\tilde{x}_i, \alpha^{-3}y_i, y_i) \leftrightarrow (\tilde{x}_i^\sharp, (\alpha^p)^{-3}y_i^p, y_i^p)$, regardless of the fact that $\Frob_p$ itself has order~$4$ rather than~$2$! Therefore the exact polynomial cancellation from the proof of \Cref{thm:skew12} holds verbatim when $\bar{\cdot}$ is replaced by the formal swap, yielding~\eqref{eq:galois-6pair}. Since~\eqref{eq:galois-6pair} is a sum of $6\times 2 = 12$ rank-$1$ products over $\Fpppp$, $\rank_{\Fpppp}(H^{(1)}_\alpha) = 12$.
+\end{proof}
+
+\begin{corollary}[Simultaneous Dual-Layer Rank-12 Collapse and $\Fp$-Coordinate Spectrum]
+\label{cor:dual}
+Because $\Fp^\times \subset \Fpp^\times$, the single scaling factor $\alpha_{4/1}$ of \Cref{thm:galois4} satisfies $B'/\alpha_{4/1}^3 \in \Fp^\times \subset \Fpp^\times$, and therefore \emph{simultaneously} collapses both Layer~B ($\Frob_p$: $\Fpppp$-rank $15 \to 12$) and Layer~A ($\Frob_{p^2}$: $\Fpp$-rank $52 \to 15 \to 12$). Moreover, decomposing into the $\Fp$-basis $\{1, w, w^2, w^3\}$ of $\Fpppp$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item Under Layer~A ($\Frob_{p^2}$), anti-invariance under $w \mapsto -w$ forces the $w^0$ and $w^2$ coordinates to vanish identically while each odd coordinate ($w^1, w^3$) carries a rank-$12$ $\Fpp$-form (hence $\Fp$-rank $2\times 12 = 24$), reducing the $\Fp$-coordinate rank spectrum from $[0, 28, 0, 28]$ to $[0, 24, 0, 24]$.
+  \item Under Layer~B ($\Frob_p$), each of the four $\Fp$-coordinates inherits the $\Fpppp$-rank collapse from $15 \to 12$, reducing the $44\times 44$ $\Fp$-coordinate rank spectrum from $[36, 36, 36, 39]$ to uniform $[36, 36, 36, 36]$.
+\end{enumerate}
+\end{corollary}
+
+% ==============================================================================
+\section{Bit-Exact Certification Across the Standard $j=0$ Pairing Family}
+\label{sec:cert}
+% ==============================================================================
+
+To verify that Theorems~\ref{thm:y3}, \ref{thm:radicalfree}, \ref{thm:breakdown}, \ref{thm:skew12}, and~\ref{thm:galois4} hold without exception on cryptographic-grade curves---not merely on toy primes---we certified all five major standardized $j=0$ pairing curves in exact multi-precision Python integer arithmetic (\texttt{artifact/certify\_full\_pairing\_family.py}, total runtime $57.696\,\text{s}$, zero discrepancies). Every random point was generated deterministically from SHA-256 tags, and every matrix rank was computed via exact Gaussian elimination over $\Fp$, $\Fpp$, or $\Fpppp$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{\texttt{BN254}} (Ethereum EIP-196/197~\cite{EIP196,BarretoNaehrig05}): $254$-bit $p$, $254$-bit $r$, $254$-bit $h_2$, $k=12$, $\Fpp = \Fp[u]/(u^2+1)$, D-type $B'=3/(9+u)$. Exact $\alpha_{\mathrm{opt}} = (\texttt{0x0d1a1f0bc9a9\dots}, \texttt{0x17358f1409bf\dots})$, $b_0 = \texttt{0x2b03d3f4\dots} = \Norm(B')^{-1} \bmod p$, $\lambda = \texttt{0xb3c4d79d\dots} \bmod r$.
+  \item \textbf{\texttt{BLS12-381}} (IETF/Zcash/Eth2~\cite{BarretoLynnScott02,Bowe17}): $381$-bit $p$, $255$-bit $r$, $507$-bit $h_2$, $k=12$, $\Fpp = \Fp[u]/(u^2+1)$, M-type $B'=4(1+u)$. Exact $\alpha_{\mathrm{opt}} = (\texttt{0x1a0111ea397f\dots}, \texttt{0x00017c659cbf\dots})$, $b_0 = \texttt{0x1790f83c\dots} = \Norm(B')^{-1} \bmod p$, $\lambda = \texttt{0xac45a401\dots} \bmod r$.
+  \item \textbf{\texttt{BLS12-377}} (Zexe/Aleo/Arkworks~\cite{BoweGabizonMiers20}): $377$-bit $p$ with $p \equiv 1 \pmod 4$, $253$-bit $r$, $502$-bit $h_2$, $k=12$, $\Fpp = \Fp[u]/(u^2+5)$, D-type purely imaginary $B' = 1/u$. Because $\operatorname{Re}(B')=0$, $r_{A_0} = 6$ drops the naive Kronecker rank from $56$ to $52$, yet plain $\Delta_1$ still breaks at $15$ and $\alpha_{\mathrm{opt}} = (B')^{(p+2)/3}$ collapses it cleanly to $12$.
+  \item \textbf{\texttt{BW6-761}} (Celo/Aleo $2$-chain~\cite{ElHousniGuillevic20}): $761$-bit $p$, $377$-bit $r = p_{\mathrm{BLS12\text{-}377}}$, $384$-bit $h_2$ (computed via Cornacchia's algorithm), embedding degree $k = 6$. \textbf{Honest $n=1$ analysis:} Because $k = 6$ and the twist degree is $d = 6$, we have $n = k/d = 1$, meaning the native $\Gtwo \subset E_2(\Fp) : y^2 = x^3 + 4$ lives directly over the \emph{prime base field} $\Fp$. Thus there is no non-trivial Weil-descent extension ($\Delta_1 \equiv 0$ trivially). Nevertheless, universal $Y_3 = 0$, radical-free abscissa recovery ($100/100$ $\Gtwo$ + $100/100$ full $E_2$), and cofactor-independent $\mu_6$ homomorphism ($15/15$) hold bit-exactly over native $761$-bit $\Gtwo(\Fp)$. On a $761$-bit $\Fpp$ comparison sextic twist $B' = 4(1+u)$ ($u^2+1=0$), the Skew-Hermitian collapse $56 \to 15 \to 12$ ($576/576$ pairs) is likewise certified.
+  \item \textbf{\texttt{BLS24-315}} (gnark~\cite{ElHousniGuillevic22}): $315$-bit $p$, $253$-bit $r$, $1005$-bit $h_2$, $k=24$, $\Fpppp = \Fp[w]/(w^4+13)$, D-type $B' = 1/w$. Both Layer~A ($\Frob_{p^2}$: $\Fpp$-rank $52 \to 15 \to 12$, $44\times 44$ $\Fp$-coordinate ranks $[0,28,0,28] \to [0,24,0,24]$, $576/576$ pairs) and Layer~B ($\Frob_p$: $\Fpppp$-rank $15 \to 12$, $44\times 44$ $\Fp$-coordinate ranks $[36,36,36,39] \to [36,36,36,36]$, $576/576$ symmetric-swap pairs), as well as the simultaneous dual-layer Rank-$12$ property of $\alpha_{4/1}$ (\Cref{cor:dual}), are certified with zero error.
+\end{enumerate}
+Full hexadecimal certification witnesses are archived in \Cref{app:hex}.
+
+\begin{table}[t]
+\centering
+\caption{Bit-exact certification across five standardized $j=0$ pairing curves (exact arithmetic, $24\times 24$ Gaussian elimination over $\Fp$/$\Fpp$/$\Fpppp$, $44\times 44$ $\Fp$-coordinate spectra for \texttt{BLS24-315}, total runtime $57.696\,\text{s}$). Dedicated \texttt{BN254}/\texttt{BLS12-381} runs additionally verified $200/200 + 200/200$ $Y_3$ pairs and $30/30$ $\mu_6$ checks in $13.776\,\text{s}$ ($4.61\,\text{s} + 9.165\,\text{s}$).}
+\label{tab:cert-family}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+\textbf{Standard Curve} & \textbf{$p$ / $r$ / $h_2$ (bits)} & \textbf{$k$, $\Gtwo$ Field} & \textbf{Twist $B'$} & \textbf{Optimal $\alpha$} & \textbf{Rank Collapse} & \textbf{6-Term / 6-Pair} & \textbf{$Y_3$ + Rad.-Free} & \textbf{$\mu_6$ Hom.} & \textbf{Time (s)} \\
+\midrule
+\textbf{BN254} (EIP-196) & 254 / 254 / 254 & $k=12$, $\Fpp$ ($u^2=-1$) & D: $3/(9+u)$ & $(B')^{(p+2)/3}$ & $56 \to 15 \to \mathbf{12}$ & $576\;\Gtwo + 256\;E'$ & $120/120 + 120/120$ & $20/20$ & 3.979 \\
+\textbf{BLS12-381} (IETF) & 381 / 255 / 507 & $k=12$, $\Fpp$ ($u^2=-1$) & M: $4(1+u)$ & $(B')^{(p+2)/3}$ & $56 \to 15 \to \mathbf{12}$ & $576\;\Gtwo + 256\;E'$ & $120/120 + 120/120$ & $20/20$ & 11.754 \\
+\textbf{BLS12-377} (Zexe) & 377 / 253 / 502 & $k=12$, $\Fpp$ ($u^2=-5$) & D: $1/u$ & $(B')^{(p+2)/3}$ & $52 \to 15 \to \mathbf{12}$ & $576\;\Gtwo + 256\;E'$ & $120/120 + 120/120$ & $20/20$ & 15.804 \\
+\textbf{BW6-761} (Celo) & 761 / 377 / 384 & $k=6$, $\Fp$ ($n=1$) & M: $4 \in \Fp$ & N/A (native $\Fp$)$^\dagger$ & $n=1$ trivial$^\dagger$ & $576/576^\dagger$ & $100/100 + 100/100$ & $15/15$ & 13.993 \\
+\multirow{2}{*}{\textbf{BLS24-315} (gnark)} & \multirow{2}{*}{315 / 253 / 1005} & $k=24$, $\Fpppp/\Fpp$ (A) & \multirow{2}{*}{D: $1/w$} & $(B')^{(p^2+2)/3}$ & $52 \to 15 \to \mathbf{12}$ & $576/576$ (6-term) & \multirow{2}{*}{$100/100 + 100/100$} & \multirow{2}{*}{$10/10$} & \multirow{2}{*}{12.159} \\
+ & & $k=24$, $\Fpppp/\Fp$ (B) & & $(B')^{\frac{p^4-1-p^3-p^2-p}{3}}$ & $15 \to \mathbf{12}$ (both!)$^\ddagger$ & $576/576$ (6-pair) & & & \\
+\bottomrule
+\multicolumn{10}{@{}l@{}}{\footnotesize $^\dagger$Native \texttt{BW6-761} $\Gtwo$ lives over $\Fp$ ($n=1$); on a 761-bit $\Fpp$ comparison twist $B'=4(1+u)$, exact rank collapse is $56 \to 15 \to \mathbf{12}$ ($576/576$ pairs).}\\
+\multicolumn{10}{@{}l@{}}{\footnotesize $^\ddagger$In \texttt{BLS24-315}, $44\times 44$ $\Fp$-coordinate ranks drop $[0,28,0,28] \to [0,24,0,24]$ (Layer A) and $[36,36,36,39] \to [36,36,36,36]$ (Layer B); $\alpha_{4/1}$ collapses both layers.}
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=11pt,
+    width=0.95\textwidth,
+    height=6.2cm,
+    ymin=0, ymax=64,
+    enlarge x limits=0.12,
+    ylabel={Matrix-Pencil Bilinear Rank},
+    xtick={1, 2, 3, 4, 5, 6},
+    xticklabels={BN254, BLS12-381, BLS12-377, {BW6-761 ($\Fpp$)}, {BLS24 (A)}, {BLS24 (B)}},
+    x tick label style={font=\small, align=center},
+    ylabel style={font=\small},
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\small, draw=none},
+    ymajorgrids=true,
+    grid style={dashed, gray!35},
+    nodes near coords,
+    every node near coord/.append style={font=\scriptsize, yshift=1pt},
+]
+\addplot[fill=naivecolor!85, draw=black!70] coordinates {
+    (1, 56) (2, 56) (3, 52) (4, 56) (5, 52) (6, 0)
+};
+\addplot[fill=plaincolor!85, draw=black!70] coordinates {
+    (1, 15) (2, 15) (3, 15) (4, 15) (5, 15) (6, 15)
+};
+\addplot[fill=skewcolor!90, draw=black!70] coordinates {
+    (1, 12) (2, 12) (3, 12) (4, 12) (5, 12) (6, 12)
+};
+\legend{Naive Kronecker ($r_{A_0}r_{D_1}+r_{A_1}r_{D_0}$), Plain Subfield $\Delta_1$ / $H^{(1)}_1$ (Broken), Skew-Hermitian / Skew-Galois $\Delta_{\alpha_{\mathrm{opt}}}$ (Collapsed)}
+\end{axis}
+\end{tikzpicture}
+\caption{Certified Kronecker rank collapse across the five standard $j=0$ pairing curves (\Cref{tab:cert-family}). Purely imaginary twist constants (\texttt{BLS12-377}, \texttt{BLS24-315} Layer~A) have naive rank $52$ instead of $56$ ($r_{A_0}=6$), yet all curves suffer the exact same anti-Hermitian breakdown at rank~$15$ on the plain subfield slice and collapse universally to rank~$12$ under $\alpha_{\mathrm{opt}}$ / $\alpha_{4/1}$. For \texttt{BLS24-315} Layer~B (order-$4$ $\Frob_p$), rank is measured directly over $\Fpppp$ ($15 \to 12$; naive bar omitted as $\Fpppp$ is non-quadratic).}
+\label{fig:rank-collapse}
+\end{figure}
+
+% ==============================================================================
+\section{The Pure-$\Gtwo$ Sampling Trap and $H_c$-Masked Relation Collection}
+\label{sec:hc}
+% ==============================================================================
+
+When moving from algebraic identities to end-to-end ECDLP solving inside $\Gtwo \subset E'(\Fqq)$ ($E'(\Fqq) \cong \Gtwo \oplus H_c$, $|\Gtwo|=r$, $|H_c|=c$), a subtle sampling barrier arises that breaks naive index-calculus implementations on genuine BN and BLS12 curves.
+
+\begin{theorem}[Pure-$\Gtwo$ Capacity Deadlock]
+\label{thm:trap}
+Under the standard Poisson($\lambda = 1/2$) splitting heuristic for $m=2$ index calculus on $E'(\Fqq)$, a uniformly random point $R \in E'(\Fqq)$ splits into two factor-base elements with probability $P_{\mathrm{split}} \approx 1 - e^{-1/2} \approx 0.3935$. Because $R$ and $-R$ share the same abscissa $x_R$ and yield identical relations up to sign, any walk confined strictly to $\Gtwo$ (i.e., $R = [a]G + [b]Q \in \Gtwo$) can visit at most $(r-1)/2$ distinct abscissae, capping the maximum number of linearly distinct relations at
+\begin{equation}
+\label{eq:mmax}
+M_{\max}^{\mathrm{pure}\,\Gtwo} \approx \frac{r - 1}{2}\bigl(1 - e^{-1/2}\bigr) \approx 0.1967\, r.
+\end{equation}
+\end{theorem}
+
+On genuine BN curves ($r \approx q$), $M_{\max}^{\mathrm{pure}\,\Gtwo} \approx 0.197\,q$ falls far short of $|\FBx| \approx 0.5\,q$ (and barely exceeds $|\FBy| \approx 0.167\,q$ without enough overdetermination to form a non-trivial $2$-core). On genuine BLS12 curves ($r \approx q^{2/3} \ll q$, e.g., \texttt{BLS12\_zm5\_q7207} with $q=7{,}207, r=601$), $M_{\max}^{\mathrm{pure}\,\Gtwo} \approx 118 \ll |\FBy| = 1{,}209 < |\FBx| = 3{,}522$, causing an unavoidable deadlock (confirmed experimentally on \texttt{BN\_zm2\_q373} and \texttt{BLS12\_z4\_q727}).
+
+\begin{theorem}[$H_c$-Masked Walk and Cofactor-Independent $\mu_6$ Homomorphism]
+\label{thm:hcmask}
+Let $E'(\Fqq) \cong \Gtwo \oplus H_c$ with $\gcd(r, c) = 1$, and let $\psi_r : E'(\Fqq) \to \Z/r\Z$ be the canonical projection onto $\Gtwo = \langle G \rangle$ (so $\ker \psi_r = H_c$ and $\psi_r([c]P) = c\,\psi_r(P) \bmod r$). Then:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item Because $\Gtwo = E'(\Fqq)[r]$ and $H_c = E'(\Fqq)[c]$ are characteristic subgroups, $\phi(\Gtwo) = \Gtwo$ and $\phi(H_c) = H_c$. Consequently, for \emph{every} point $P \in E'(\Fqq)$---without performing any cofactor-clearing multiplication $[c]P$---we have
+  \begin{equation}
+  \label{eq:cof-indep}
+  \psi_r\bigl(\phi(P)\bigr) \equiv \lambda\, \psi_r(P) \pmod r.
+  \end{equation}
+  \item Choosing $16$-branch Teske random-walk steps~\cite{Teske01} masked by random elements of $H_c$,
+  \begin{equation}
+  \label{eq:hc-steps}
+  S_h := [a_h]G + [b_h]Q + [r]P_{\mathrm{rand},h} \in E'(\Fqq) \qquad (h = 0, \dots, 15),
+  \end{equation}
+  satisfies $\psi_r([r]P_{\mathrm{rand},h}) = 0$, leaving the $\bmod\, r$ linear relation
+  \[
+  s_1 \lambda^{p_1} \psi_r(P_{t_1}) + s_2 \lambda^{p_2} \psi_r(P_{t_2}) - b\,\psi_r(Q) \equiv a \pmod r
+  \]
+  completely unchanged while expanding the distinct-$x_R$ sampling space by a factor of~$c$, from $(r-1)/2$ to $\approx q^2/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Any $P \in E'(\Fqq)$ decomposes uniquely as $P = P_{\Gtwo} + P_H$ with $P_{\Gtwo} = [\psi_r(P)]G \in \Gtwo$ and $P_H \in H_c$. Since $\phi$ is a group automorphism, $\phi(P_{\Gtwo}) \in E'(\Fqq)[r] = \Gtwo$ and $\phi(P_H) \in E'(\Fqq)[c] = H_c$. Because $\phi$ acts as $[\lambda]$ on $\Gtwo$ and $\psi_r(H_c) = 0$, we obtain $\psi_r(\phi(P)) = \psi_r([\lambda]P_{\Gtwo}) + \psi_r(\phi(P_H)) = \lambda\,\psi_r(P) \bmod r$. Likewise, $[r]P_{\mathrm{rand},h} \in H_c$ lies in $\ker\psi_r$, so adding $S_h$ preserves the $\bmod\, r$ relation while randomizing the $H_c$ component uniformly across all $c$ cosets of $\Gtwo$.
+\end{proof}
+
+\begin{algorithm}[t]
+\caption{Lock-Free Multi-Threaded $H_c$-Masked \SymY{} Relation Collection}
+\label{alg:relcollect}
+\begin{algorithmic}[1]
+\Require Curve $E'(\Fqq)$ ($q \equiv 1 \pmod 3$, $B' \notin \Fq$), generator $G \in \Gtwo$, target $Q = [k^*]G$, threads $T$, precomputed $\FBy$ table $(t \mapsto (\mathrm{col}[t], x_{\mathrm{can}}(t)^{-1}))$, eigenvalue powers $(1, \lambda, \lambda^2) \bmod r$.
+\Ensure Deduplicated sparse relation list $\mathcal{R}$ over $\Z/r\Z$ with $|\mathcal{R}| \ge \lceil 1.04 |\FBy| \rceil + 16$.
+\State Initialize shared atomic counter $\texttt{found} \gets 0$ and per-thread local buffers $\mathcal{B}_0, \dots, \mathcal{B}_{T-1}$.
+\For{\textbf{parallel} thread $\mathrm{tid} \in \{0, \dots, T-1\}$}
+  \State Seed deterministic \texttt{xoshiro256**} PRNG with $(\mathrm{seed}, \mathrm{tid})$.
+  \State Build $16$ $H_c$-masked Teske step points $S_h = [a_h]G + [b_h]Q + [r]P_{\mathrm{rand},h}$ ($h=0,\dots,15$).
+  \State Initialize walk point $R = [a]G + [b]Q + [r]P_0$.
+  \While{$\texttt{atomic\_load}(\texttt{found}) < \texttt{target\_rels}$}
+    \State $h \gets R.x.c_0 \bmod 16$;\quad $R \gets R + S_h$;\quad $a \gets (a + a_h) \bmod r$;\quad $b \gets (b + b_h) \bmod r$.
+    \State Evaluate Weil-descent polynomials $A(s_1, s_2), B(s_1, s_2)$ of degree $3$ from $Y_3(\cdot, \cdot, -R.y; B')$.
+    \State Solve $A = B = 0$ over $\Fq$ via stack-allocated $3\times 3$ B\'ezout resultant + Newton + Cantor--Zassenhaus.
+    \For{each root $(s_1, s_2) \in \Fq^2$ with square discriminant $\Delta = s_1^2 - 4s_2$}
+      \State Compute $v_1, v_2 = (s_1 \pm \sqrt{\Delta})/2 \in \Fq^\times$; fold to $(t_i, \mathrm{sgn}_i)$ with $t_i \le (q-1)/2$.
+      \If{$\mathrm{col}[t_1] \ge 0$ \textbf{and} $\mathrm{col}[t_2] \ge 0$}
+        \State Recover $(x_1, x_2)$ rationally via \Cref{thm:radicalfree} (zero cube roots).
+        \State Identify $\mu_3$-exponents $p_i \in \{0,1,2\}$ from $x_i \cdot x_{\mathrm{can}}(t_i)^{-1} = \zeta_3^{p_i}$ ($O(1)$).
+        \State Append $(x_R, \mathrm{col}[t_1], \mathrm{sgn}_1 \lambda^{p_1}, \mathrm{col}[t_2], \mathrm{sgn}_2 \lambda^{p_2}, -b, a)$ to local buffer $\mathcal{B}_{\mathrm{tid}}$; $\texttt{found}\texttt{++}$.
+        \State \textbf{break}
+      \EndIf
+    \EndFor
+  \EndWhile
+\EndFor
+\State \textbf{Deterministic Merge:} In strict order $\mathrm{tid} = 0, \dots, T-1$, insert candidates from $\mathcal{B}_{\mathrm{tid}}$ into $\mathcal{R}$ using an open-addressed 64-bit hash set keyed on packed $x_R$.
+\end{algorithmic}
+\end{algorithm}
+
+% ==============================================================================
+\section{High-Speed C11/arm64 Architecture: Single-Core Wiedemann to 8-Core Coppersmith Block-Wiedemann with 62-bit NTT}
+\label{sec:engine}
+% ==============================================================================
+
+To evaluate our theoretical constant-factor gains under realistic cache hierarchies and large sparse linear algebra workloads, we developed two zero-dependency pure C11/arm64 engines compiled on Apple Silicon (\texttt{arm64}, 8 Performance + 2 Efficiency = 10 cores, 32\,GB RAM) using \texttt{/usr/bin/clang -O3 -mcpu=apple-m1 -pthread -Wall -Wextra -Werror} with zero compiler warnings.
+
+\subsection{Single-Core C11/arm64 Engine ($q = 1{,}123 \to 50{,}131$)}
+The baseline engine implements both \SymS{} and \SymY{} side-by-side with four key optimizations:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Division-Free Barrett64 Arithmetic~\cite{Barrett86}:} For any modulus $m < 2^{31}$, precomputing $\mu = \lfloor 2^{64}/m \rfloor$ replaces expensive integer division with a single \texttt{umulh}/\texttt{msub} reduction sequence, using \texttt{unsigned \_\_int128} for wide accumulation.
+  \item \textbf{Zero-\texttt{malloc} Stack-Allocated B\'ezout/Newton/CZ Solver:} Both \SymS{} ($d=2$, $2\times 2$ B\'ezout determinant, resultant degree $D \le 4$) and \SymY{} ($d=3$, unrolled $3\times 3$ Sarrus determinant, $D \le 9$) evaluate the symmetric B\'ezout matrix $M_{ij}(x) = \sum_k (a_{i+j+1-k}(x)b_k(x) - b_{i+j+1-k}(x)a_k(x))$ at $x = 0, \dots, D$, interpolate the univariate resultant via Newton divided differences with precomputed $1^{-1}, \dots, D^{-1} \bmod q$, and extract $\Fq$-roots via Cantor--Zassenhaus~\cite{CantorZassenhaus81} entirely in fixed stack buffers.
+  \item \textbf{2-Core Peeling + BFS + CSR Sparse Wiedemann ($\mathbb{F}_r$ and $\mathbb{F}_{r^2}$):} Each relation occupies a fixed $3$-entry \texttt{SparseRow}. Iterative degree-$1$ column peeling followed by breadth-first search from the target column isolates an active $2$-core of size $(N_{\mathrm{core}}, M_{\mathrm{core}})$ (typically $N_{\mathrm{core}} \approx 0.50|\FB|$). The symmetrized normal matrix $B = D_2 A^\top D_1 A$ is solved via Wiedemann/Berlekamp--Massey~\cite{Wiedemann86} using \texttt{unsigned \_\_int128} inner products. On real BLS12 curves with small prime order $r \le 3 N_{\mathrm{core}}$ (such as \texttt{BLS12\_zm5\_q7207}, $r=601$), the solver automatically switches to the Kaltofen--Saunders $\mathbb{F}_{r^2}$ extension~\cite{KaltofenSaunders91}.
+  \item \textbf{Unplanted FIPS~180-4 SHA-256 Target Protocol~\cite{FIPS180_4}:} Each target secret is derived deterministically via $k^* = (\operatorname{SHA256}(\texttt{tag}) \bmod (r-2)) + 1$; the solver receives only $(G, Q=[k^*]G)$, never $k^*$, and every recovered scalar $k_{\mathrm{rec}}$ is verified by full elliptic-curve scalar multiplication $[k_{\mathrm{rec}}]G = Q$ plus independent Python \texttt{hashlib.sha256} cross-checking.
+\end{enumerate}
+
+\subsection{8-Core \texttt{pthreads} Coppersmith Block-Wiedemann + 62-bit NTT Engine}
+Scaling from $q = 50{,}131$ to $q = 230{,}683$ ($|\FBx| = 115{,}341$, $N_{\mathrm{core}} \approx 58{,}600$) exposes two bottlenecks in the single-core design: quadratic $O(N^2)$ Berlekamp--Massey and naive parallel SpMV synchronization overhead. We re-architected the solver around three pillars (\texttt{artifact/g2\_symy3\_mt\_engine.c}, summarized in \Cref{alg:bw}):
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Lock-Free Deterministic Relation Collection (\Cref{alg:relcollect}):} Both factor-base construction and $H_c$-masked Teske walks run across $T$ \texttt{pthreads} with independent deterministic \texttt{xoshiro256**} streams and zero locks during relation generation, followed by deterministic $\mathrm{tid} = 0 \dots T-1$ deduplication.
+  \item \textbf{Compact 32-Bit Homogeneous Matrix ($\tilde{A} = [A_{\mathrm{core}} \mid -\mathrm{rhs}]$):} Storing at most $4$ nonzero 32-bit entries per row (\texttt{HomRow}, 40 bytes/row) keeps the active matrix inside Apple Silicon L2 caches and enables overflow-safe \texttt{uint64\_t} accumulators with single-cycle Barrett64 reduction for $r < 2^{30}$.
+  \item \textbf{Zero-Barrier Coppersmith Block-Wiedemann~\cite{Coppersmith94,Kaltofen95} + \texttt{PM-Basis}~\cite{GiorgiJeannerodVillard03} + Adaptive 62-Bit Montgomery NTT~\cite{Montgomery85}:} To choose the optimal multi-core linear algebra architecture, we profiled row/column-partitioned parallel SpMV (\texttt{par\_spmv}, $B=1$) against Coppersmith Block-Wiedemann for block sizes $B \in \{2, 4, 8\}$ at $q = 50{,}131$, $t = 8$ (\Cref{tab:la-profile}). Naive \texttt{par\_spmv} suffers catastrophic macOS barrier convoying across $50{,}000+$ SpMV steps ($67{,}069.3\,\text{ms}$ vs.\ $1{,}188.1\,\text{ms}$---over $56\times$ slower). By contrast, Block-Wiedemann assigns $B$ independent Krylov columns $v_0^{(0)}, \dots, v_0^{(B-1)}$ to separate cores with \emph{zero per-step barriers} during both Krylov sequence generation and polynomial evaluation, and uses a sparse left projection matrix $U \in \mathbb{F}_r^{B \times N_h}$ ($8$ random nonzero coordinates per row) that cuts projection cost from $O(N)$ to $O(1)$.
+\end{enumerate}
+
+\paragraph{Adaptive 1-Prime 62-Bit / 2-Prime 112-Bit Montgomery NTT for \texttt{PM-Basis}.}
+In the recursive Giorgi--Jeannerod--Villard \texttt{PM-Basis} algorithm (\texttt{lingen}, base case \texttt{M-Basis} for $d \le 16$), polynomial matrix products $A(X) \cdot B(X)$ of dimension $R \times K_{\dim}$ by $K_{\dim} \times C$ and degree $\le L$ have exact integer coefficients bounded by
+\[
+M_{\max} := K_{\dim} \cdot \min(\mathrm{len}_A, \mathrm{len}_B) \cdot (r - 1)^2.
+\]
+Our engine uses a fast \textbf{single-prime 62-bit Montgomery NTT} with prime
+\[
+p_{62} = 29 \cdot 2^{57} + 1 = 4{,}179{,}340{,}454{,}199{,}820{,}289 \quad (g = 3)
+\]
+whenever $M_{\max} < p_{62}$ (which holds across our entire benchmark range $r \le 3.63 \times 10^6$, $B \le 8$, cutting NTT work in half!), and automatically falls back to a \textbf{2-prime Garner CRT Montgomery NTT} using
+\[
+p_1 = 7 \cdot 2^{52} + 1 = 31{,}525{,}197{,}391{,}593{,}473, \qquad
+p_2 = 25 \cdot 2^{52} + 1 = 112{,}589{,}990{,}684{,}262{,}401 \quad (g = 3),
+\]
+whose product $p_1 p_2 > 2^{111.4}$ guarantees zero overflow for every $r < 2^{31}$ and $L \le 2^{22}$. Forward and inverse transforms at FFT sizes $n_{\mathrm{fft}} \ge 1024$ are further parallelized across all $T$ worker threads.
+
+\begin{algorithm}[t]
+\caption{Zero-Barrier Multi-Core Coppersmith Block-Wiedemann (\texttt{BW}) with Adaptive 62-bit NTT \texttt{PM-Basis}}
+\label{alg:bw}
+\begin{algorithmic}[1]
+\Require 2-core homogeneous matrix $\tilde{A} = [A_{\mathrm{core}} \mid -\mathrm{rhs}] \in \mathbb{F}_r^{M \times N_h}$ ($N_h = N_{\mathrm{core}} + 1$), block width $B \in \{2, 4, 8\}$, threads $T$.
+\Ensure Nonzero right kernel vector $w \in \mathbb{F}_r^{N_h}$ with $\tilde{A} w = 0$ and $w_{N_h - 1} \neq 0$, yielding $k_{\mathrm{rec}} = w_{\mathrm{target}} \cdot w_{N_h - 1}^{-1} \bmod r$.
+\State Sample random diagonal scalings $D_1, D_2$, forming $M_{\mathrm{sym}} := D_2 \tilde{A}^\top D_1 \tilde{A}$.
+\State Sample sparse left projection $U \in \mathbb{F}_r^{B \times N_h}$ ($8$ random nonzero entries/row) and random right block $V_0 \in \mathbb{F}_r^{N_h \times B}$.
+\State Set Krylov length $L \gets \lceil N_h / B \rceil + \lceil N_h / B \rceil + 16$.
+\State \textbf{Phase 1 (Zero-Barrier Column-Parallel Krylov):} Partition columns $j \in \{0, \dots, B-1\}$ across $\min(T, B)$ threads; each thread iterates $v \gets M_{\mathrm{sym}} v$ for $t = 0, \dots, L-1$, recording $S_t[:, j] = U v \in \mathbb{F}_r^B$ with zero cross-thread synchronization.
+\State \textbf{Phase 2 (Quasi-Linear \texttt{PM-Basis} \texttt{lingen}):} Compute minimal matrix generator $F(X) \in \mathbb{F}_r[X]^{B \times B}$ of the power series $S(X) = \sum_{t=0}^{L-1} S_t X^t$ via recursive \texttt{PM-Basis} (base \texttt{M-Basis} for $d \le 16$, parallel 1-prime 62-bit Montgomery NTT / 2-prime Garner CRT fallback).
+\State \textbf{Phase 3 (Zero-Barrier Parallel Evaluation):} Extract a candidate column $f(X) = \sum_{k=0}^{d_f} f_k X^k \in \mathbb{F}_r[X]^B$ of $F(X)$ (stripped of leading $X$-powers); evaluate $w = \sum_{k=0}^{d_f} M_{\mathrm{sym}}^k V_0 f_k$ in parallel across $B$ columns and sum partial vectors.
+\State \textbf{Verify:} Check $\tilde{A} w = 0$ and $w_{N_h - 1} \neq 0$; return $k_{\mathrm{rec}} = w_{\mathrm{target}} \cdot w_{N_h - 1}^{-1} \bmod r$.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[t]
+\centering
+\caption{Linear algebra architectural profile on \texttt{BLS381type\_q50131} ($q = 50{,}131$, $t = 8$ cores). Zero-barrier Coppersmith Block-Wiedemann eliminates the macOS barrier convoy that cripples \texttt{par\_spmv($B=1$)}.}
+\label{tab:la-profile}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\textbf{LA Mode ($t=8$)} & \textbf{Gaudry LA} & \textbf{Gaudry E2E} & \textbf{SymY\_3 LA} & \textbf{SymY\_3 E2E} & \textbf{E2E Speedup} & \textbf{Architectural Assessment} \\
+ & (ms) & (ms) & (ms) & (ms) & (G / Y) & \\
+\midrule
+\texttt{par\_spmv} ($B=1$) & 67,069.3 & 67,141.1 & 2,350.7 & 2,384.5 & $28.16\times$ & Severe barrier convoy ($>10^5$ barriers) \\
+\texttt{BW} ($B=2$) & 2,181.4 & 2,219.7 & 264.9 & 297.9 & $7.45\times$ & Smallest \texttt{lingen}; 2-core Krylov cap \\
+\textbf{\texttt{BW} ($B=4$, default)} & \textbf{1,188.1} & \textbf{1,230.7} & \textbf{174.8} & \textbf{206.8} & $\mathbf{5.95\times}$ & Best balance of time, speedup, and RAM \\
+\texttt{BW} ($B=8$) & 973.9 & 1,012.5 & 197.8 & 229.5 & $4.41\times$ & Full 8-core Krylov; fastest for $q \ge 165\text{K}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Large-Scale Experimental Evaluation ($q = 1{,}123$ to $230{,}683$)}
+\label{sec:experiments}
+% ==============================================================================
+
+Every single benchmark target below was generated unplanted via FIPS~180-4 SHA-256 and passed $100\%$ full-curve $[k_{\mathrm{rec}}]G = Q$ verification on the first attempt ($\texttt{attempts} = 1$). Complete SHA-256 tags and digests are listed in \Cref{app:hex}.
+
+\subsection{Single-Core C11/arm64 Scaling ($q = 1{,}123 \to 50{,}131$)}
+\Cref{tab:singlecore} presents the single-core C11/arm64 suite across $9$ genuine BN and BLS12 $\Gtwo$ curves ($13$ unplanted targets solved in $12.434\,\text{s}$ total wall-clock time, peak $\mathrm{MaxRSS} = 9.81\,\text{MB}$). On the exact same \texttt{BN\_zm3\_q2143} curve, our C11 engine accelerates the Python reference from $315.81\,\text{ms} \to 7.66\,\text{ms}$ ($41.21\times$) for \SymY{} and from $931.24\,\text{ms} \to 19.22\,\text{ms}$ ($48.46\times$) for \SymS{}, yielding a $121.52\times$ combined speedup from Python \SymS{} to C11 \SymY{}. At $q = 50{,}131$, \SymY{} delivers $3.03\times$ factor-base compression, $2.65\times$ RAM reduction, $9.47\times$ Sparse Wiedemann LA speedup, and $7.61\times$ end-to-end speedup ($6{,}961.20\,\text{ms} \to 914.22\,\text{ms}$). Note also that on the small-subgroup real BLS12 curve \texttt{BLS12\_zm5\_q7207} ($r = 601 \ll N_{\mathrm{core}} = 1{,}778$), our engine automatically engaged Kaltofen--Saunders $\mathbb{F}_{r^2}$ Wiedemann and still achieved $7.80\times$ LA and $5.65\times$ E2E speedup.
+
+\begin{table}[t]
+\centering
+\caption{Single-core C11/arm64 end-to-end ECDLP benchmark across $9$ real BN/BLS12 $\Gtwo$ curves ($q = 1{,}123 \to 50{,}131$, $13$ unplanted SHA-256 targets, total time $12.434\,\text{s}$, $\mathrm{MaxRSS} = 9.81\,\text{MB}$). Values are averaged over $2$ targets for $q \le 5{,}011$ and $1$ target for $q \ge 7{,}207$.}
+\label{tab:singlecore}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Curve ID} & \textbf{$q$ ($\log_2 \#E'$)} & \textbf{$r$ / $c$} & \textbf{$|\FBx| \to |\FBy|$} & \textbf{$N_{\mathrm{core}}$ (G/Y)} & \textbf{Rel ms (G/Y)} & \textbf{LA ms (G/Y)} & \textbf{E2E ms (G/Y)} & \textbf{RAM KB (G/Y)} \\
+\midrule
+\texttt{BLS381type\_q1123} & 1,123 (20.27b) & 34,057 / 37 & $561 \to 196$ ($2.86\times$) & 290 / 115 ($\mathbb{F}_r$) & 3.28 / 2.58 ($1.27\times$) & 3.27 / 0.56 ($\mathbf{5.90\times}$) & 6.74 / 3.31 ($\mathbf{2.04\times}$) & 180.6 / 77.8 ($2.32\times$) \\
+\texttt{BN\_zm3\_q2143} & 2,143 (22.13b) & 2,089 / 2,197 & $1{,}101 \to 362$ ($3.04\times$) & 543 / 192 ($\mathbb{F}_r$) & 6.99 / 5.56 ($1.26\times$) & 11.90 / 1.53 ($\mathbf{7.76\times}$) & 19.22 / 7.66 ($\mathbf{2.51\times}$) & 346.2 / 121.8 ($2.84\times$) \\
+\texttt{BN254type\_q2707} & 2,707 (22.81b) & 49,549 / 148 & $1{,}353 \to 454$ ($2.98\times$) & 710 / 240 ($\mathbb{F}_r$) & 8.60 / 6.91 ($1.24\times$) & 19.49 / 2.35 ($\mathbf{8.29\times}$) & 28.51 / 9.73 ($\mathbf{2.93\times}$) & 419.4 / 162.4 ($2.58\times$) \\
+\texttt{BLS381type\_q5011} & 5,011 (24.58b) & 109,609 / 229 & $2{,}505 \to 847$ ($2.96\times$) & 1,309 / 433 ($\mathbb{F}_r$) & 18.19 / 14.25 ($1.28\times$) & 66.44 / 7.48 ($\mathbf{8.88\times}$) & 85.48 / 22.65 ($\mathbf{3.77\times}$) & 781.3 / 270.0 ($2.89\times$) \\
+\texttt{BLS12\_zm5\_q7207} & 7,207 (25.63b) & 601 / 86,437 & $3{,}522 \to 1{,}209$ ($2.91\times$) & 1,778 / 636 ($\mathbb{F}_{r^2}$) & 26.45 / 20.90 ($1.27\times$) & 354.91 / 45.49 ($\mathbf{7.80\times}$) & 382.66 / 67.72 ($\mathbf{5.65\times}$) & 1,303.8 / 501.9 ($2.60\times$) \\
+\texttt{BN254type\_q10039} & 10,039 (26.59b) & 58,189 / 1,732 & $5{,}019 \to 1{,}695$ ($2.96\times$) & 2,551 / 870 ($\mathbb{F}_r$) & 41.77 / 31.82 ($1.31\times$) & 258.51 / 30.24 ($\mathbf{8.55\times}$) & 302.13 / 63.96 ($\mathbf{4.72\times}$) & 1,545.0 / 535.7 ($2.88\times$) \\
+\texttt{BLS381type\_q16363} & 16,363 (28.00b) & 20,593,513 / 13 & $8{,}181 \to 2{,}680$ ($3.05\times$) & 4,178 / 1,372 ($\mathbb{F}_r$) & 77.01 / 62.84 ($1.23\times$) & 700.11 / 75.23 ($\mathbf{9.31\times}$) & 780.19 / 144.01 ($\mathbf{5.42\times}$) & 2,617.9 / 876.4 ($2.99\times$) \\
+\texttt{BN\_z5\_q27631} & 27,631 (29.51b) & 27,481 / 27,781 & $13{,}809 \to 4{,}490$ ($3.08\times$) & 6,968 / 2,302 ($\mathbb{F}_r$) & 139.74 / 106.19 ($1.32\times$) & 1,977.69 / 209.47 ($\mathbf{9.44\times}$) & 2,122.82 / 325.03 ($\mathbf{6.53\times}$) & 4,047.0 / 1,507.6 ($2.68\times$) \\
+\textbf{\texttt{BLS381type\_q50131}} & \textbf{50,131 (31.23b)} & 1,773,613 / 1,417 & $\mathbf{25{,}065 \to 8{,}277}$ ($\mathbf{3.03\times}$) & 12,699 / 4,209 ($\mathbb{F}_r$) & 245.68 / 186.69 ($1.32\times$) & \textbf{6,705.58 / 708.45 ($\mathbf{9.47\times}$)} & \textbf{6,961.20 / 914.22 ($\mathbf{7.61\times}$)} & 7,440.0 / 2,804.1 ($2.65\times$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\Cref{tab:loglog} confirms the asymptotic laws via log-log regression ($\log Y = \alpha \log q + \beta$) over the $8$ curves solved in $\mathbb{F}_r$: \SymS{} Sparse Wiedemann LA tracks $q^{2.0019}$ ($R^2 = 0.999972$), while \SymY{} exhibits a gentler effective slope $q^{1.9030}$ ($R^2 = 0.998915$) because its $3\times$ smaller active core stays resident in Apple M1 L2 cache far longer, pushing the empirical LA speedup above the theoretical $3^2 = 9.0\times$ up to $9.47\times$.
+
+\begin{table}[t]
+\centering
+\caption{Empirical log-log scaling regression ($\log Y = \alpha \log q + \beta$) over the $8$-curve $\mathbb{F}_r$ single-core series ($q \in [1{,}123,\; 50{,}131]$).}
+\label{tab:loglog}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Metric} & \textbf{Theory} & \textbf{\SymS{} ($\alpha$ / $R^2$)} & \textbf{\SymY{} ($\alpha$ / $R^2$)} & \textbf{Interpretation} \\
+\midrule
+Relation Collection (\texttt{rel\_ms}) & $O(q \log q)$ & $1.1578$ / $0.999109$ & $\mathbf{1.1473}$ / $0.998629$ & $\log q$ exponentiation contributes $+0.15$ \\
+Sparse Wiedemann LA (\texttt{wied\_la\_ms}) & $O(q^2)$ & $\mathbf{2.0019}$ / $0.999972$ & $\mathbf{1.9030}$ / $0.998915$ & $3\times$ smaller core stays in L2 cache ($9.47\times$) \\
+End-to-End (\texttt{total\_ms}) & $O(q^2)$ & $1.8333$ / $0.998968$ & $\mathbf{1.4811}$ / $0.996721$ & LA crossover delayed $3\times$; E2E $\to 9\times+$ \\
+Working RAM (\texttt{mem\_total\_bytes}) & $O(q)$ & $0.9792$ / $0.999671$ & $\mathbf{0.9550}$ / $0.997409$ & Linear scaling, $2.6\times$--$3.0\times$ reduction \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{8-Core Coppersmith Block-Wiedemann Scaling ($q = 50{,}131 \to 230{,}683$, 36-Bit $\#E'$)}
+\Cref{tab:bw4} reports our main multi-core benchmark with $t = 8$ threads and $B = 4$ across five curves from $q = 50{,}131$ up to $q = 230{,}683$ ($\#E'(\Fqq) = 53{,}214{,}318{,}349 \approx 2^{35.6}$, $|\FBx| = 115{,}341 \to |\FBy| = 38{,}617$, $5$ unplanted SHA-256 targets solved in $66.976\,\text{s}$ total, $\mathrm{MaxRSS} = 118.41\,\text{MB}$).
+
+\begin{table}[t]
+\centering
+\caption{8-core C11/arm64 Coppersmith Block-Wiedemann (\texttt{-t 8 -B 4}, 62-bit Montgomery NTT \texttt{PM-Basis}) benchmark from $q = 50{,}131$ to $230{,}683$ ($32 \to 36$-bit $\#E'$, total runtime $66.976\,\text{s}$, $\mathrm{MaxRSS} = 118.41\,\text{MB}$, $100\%$ verified on first attempt).}
+\label{tab:bw4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+\textbf{Curve ID} & \textbf{$q$} & \textbf{$\#E'$ (b)} & \textbf{$|\FBx| \to |\FBy|$} & \textbf{$N_{\mathrm{core}}$ (G/Y)} & \textbf{Rel ms} & \textbf{Kry+Ev ms} & \textbf{\texttt{lingen} ms} & \textbf{E2E ms (G/Y)} & \textbf{Kry+Ev} & \textbf{LA} & \textbf{E2E / RAM} \\
+\midrule
+\texttt{BLS381type\_q50131} & 50,131 & 32 & $25{,}065 \to 8{,}277$ ($3.03\times$) & 12,532 / 4,165 & 38.7 / 28.9 & 1,034.4 / 107.7 & 206.2 / 88.2 & 1,282.9 / 229.2 & $\mathbf{9.60\times}$ & $6.33\times$ & $5.60\times$ / $2.68\times$ \\
+\texttt{BLS381type\_q80347} & 80,347 & 33 & $40{,}173 \to 13{,}357$ ($3.01\times$) & 20,461 / 6,734 & 73.5 / 49.7 & 3,010.6 / 284.7 & 419.3 / 130.7 & 3,508.9 / 469.9 & $\mathbf{10.57\times}$ & $8.26\times$ & $7.47\times$ / $2.86\times$ \\
+\texttt{BN254type\_q120091} & 120,091 & 34 & $59{,}694 \to 19{,}905$ ($3.00\times$) & 30,281 / 10,005 & 92.4 / 73.3 & 6,454.3 / 660.4 & 630.8 / 195.9 & 7,184.7 / 936.3 & $\mathbf{9.77\times}$ & $8.27\times$ & $7.67\times$ / $2.69\times$ \\
+\texttt{BLS381type\_q165379} & 165,379 & 35 & $82{,}689 \to 27{,}466$ ($3.01\times$) & 42,023 / 13,919 & 117.2 / 91.1 & 12,524.9 / 1,293.9 & 919.2 / 290.0 & 13,571.9 / 1,685.0 & $\mathbf{9.68\times}$ & $8.49\times$ & $8.05\times$ / $2.86\times$ \\
+\textbf{\texttt{BLS381type\_q230683}} & \textbf{230,683} & \textbf{36} & $\mathbf{115{,}341 \to 38{,}617}$ ($\mathbf{2.99\times}$) & \textbf{58,557 / 19,434} & \textbf{182.8 / 130.1} & \textbf{24,650.8 / 2,591.3} & \textbf{1,305.1 / 412.5} & \textbf{26,152.8 / 3,147.3} & $\mathbf{9.51\times}$ & $\mathbf{8.64\times}$ & $\mathbf{8.31\times}$ / $\mathbf{2.69\times}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Subtle Asymptotic Effect of Quasi-Linear \texttt{PM-Basis} and \texttt{BW($B=8$)} Comparison.}
+In the single-core engine, both Krylov and Berlekamp--Massey scale as $O(N^2)$, so the entire LA stage shrinks by $3^2 = 9\times$. In the multi-core Block-Wiedemann engine, \texttt{PM-Basis} + 62-bit NTT accelerates \texttt{lingen} to $O(N\log^2 N)$, which shrinks by only $\approx 3.1\times$ under $3\times$ factor-base compression, whereas the $O(N^2)$ Krylov+Evaluation phase accelerates by $\mathbf{9.51\times\text{--}10.57\times}$ for $B=4$ and up to $\mathbf{13.46\times}$ for $B=8$ (\Cref{tab:bw8-scale}). As $q$ grows, Krylov+Evaluation dominates \texttt{lingen} increasingly ($95.0\%$ of Gaudry LA at $q=230{,}683$), driving total LA speedup to $\mathbf{8.64\times}$ and E2E speedup to $\mathbf{8.31\times}$. With $B=8$, saturating all $8$ performance cores cuts absolute wall-clock time at $q = 165{,}379$ by $20\%$ for Gaudry ($13.57\,\text{s} \to 10.80\,\text{s}$) and $14\%$ for \SymY{} ($1.69\,\text{s} \to 1.44\,\text{s}$), and solves the $36$-bit curve $q = 230{,}683$ in $17.68\,\text{s}$ (Gaudry) and $2.66\,\text{s}$ (\SymY{}, $20.34\,\text{s}$ combined).
+
+\paragraph{Combined Algorithmic + Architectural Speedup ($30.37\times$).}
+Comparing the single-core \SymS{} baseline at $q=50{,}131$ ($6{,}961.20\,\text{ms}$) against the 8-core \texttt{BW($B=4$)} \SymY{} engine ($229.21\,\text{ms}$) yields a \textbf{$\mathbf{30.37\times}$ combined end-to-end speedup} (composed of $5.43\times$ architectural speedup on Gaudry, $3.99\times$ architectural speedup on \SymY{}, and $5.60\times$--$7.61\times$ algorithmic speedup from \SymY{}).
+
+\begin{table}[t]
+\centering
+\caption{Left: \texttt{BW($B=8, t=8$)} benchmark showing up to $13.46\times$ Krylov+Eval speedup and faster absolute runtime at $q \ge 165\text{K}$. Right: Multi-core parallel scaling ($t = 1 \to 4 \to 8$) on \texttt{BLS381type\_q50131} ($q = 50{,}131$).}
+\label{tab:bw8-scale}
+\begin{subtable}[t]{0.52\textwidth}
+\centering
+\caption{\texttt{BW($B=8, t=8$)} Benchmark ($q = 50{,}131 \to 165{,}379$)}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Curve ID} & \textbf{Gaudry E2E} & \textbf{SymY\_3 E2E} & \textbf{Kry+Ev} & \textbf{LA} & \textbf{E2E} \\
+ & (ms) & (ms) & Speedup & Speedup & Speedup \\
+\midrule
+\texttt{q50131} & 1,720.4 & 475.8 & $8.08\times$ & $3.84\times$ & $3.62\times$ \\
+\texttt{q80347} & 4,539.7 & 795.1 & $11.20\times$ & $6.61\times$ & $5.71\times$ \\
+\texttt{q120091} & 9,539.2 & 1,299.3 & $\mathbf{13.46\times}$ & $7.97\times$ & $7.34\times$ \\
+\texttt{q165379} & 10,803.8 & 1,442.3 & $\mathbf{11.82\times}$ & $7.88\times$ & $7.49\times$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{subtable}
+\hfill
+\begin{subtable}[t]{0.46\textwidth}
+\centering
+\caption{Parallel Thread Scaling ($q = 50{,}131$)}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Block} & \textbf{$t$} & \textbf{Gaudry (ms)} & \textbf{SymY\_3 (ms)} & \textbf{Par. Sp. (G / Y)} \\
+\midrule
+\multirow{3}{*}{\texttt{BW(B=4)}} & 1 & 4,820.9 & 773.8 & $1.00\times$ / $1.00\times$ \\
+ & 4 & 1,382.3 & 256.8 & $3.49\times$ / $3.01\times$ \\
+ & 8 & 1,337.6 & 232.3 & $3.60\times$ / $3.33\times$ \\
+\midrule
+\multirow{3}{*}{\texttt{BW(B=8)}} & 1 & 6,721.5 & 1,018.1 & $1.00\times$ / $1.00\times$ \\
+ & 4 & 2,391.5 & 596.7 & $2.81\times$ / $1.71\times$ \\
+ & 8 & 1,788.4 & 406.4 & $3.76\times$ / $2.51\times$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{subtable}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+    width=0.92\textwidth,
+    height=7.0cm,
+    xlabel={Base Field Prime $q$ (log scale)},
+    ylabel={End-to-End Wall-Clock Time (ms, log scale)},
+    xmin=950, xmax=280000,
+    ymin=2.5, ymax=45000,
+    grid=both,
+    major grid style={gray!35},
+    minor grid style={gray!15, dotted},
+    legend pos=north west,
+    legend style={font=\footnotesize, fill=white, fill opacity=0.9, draw=gray!50},
+    every axis plot/.append style={thick},
+]
+% Single-core Gaudry (F_r series, 8 curves)
+\addplot[color=gaudrycolor, mark=square*, mark size=2.3pt] coordinates {
+    (1123, 6.742) (2143, 19.215) (2707, 28.512) (5011, 85.479)
+    (10039, 302.13) (16363, 780.189) (27631, 2122.819) (50131, 6961.195)
+};
+\addlegendentry{1-Core C11 \SymS{} (slope $\alpha=1.833$)}
+
+% Single-core SymY3 (F_r series, 8 curves)
+\addplot[color=symycolor, mark=*, mark size=2.3pt] coordinates {
+    (1123, 3.308) (2143, 7.663) (2707, 9.726) (5011, 22.651)
+    (10039, 63.959) (16363, 144.009) (27631, 325.029) (50131, 914.219)
+};
+\addlegendentry{1-Core C11 \SymY{} (slope $\alpha=1.481$)}
+
+% 8-Core BW(B=4) Gaudry
+\addplot[color=bw4gcolor, dashed, mark=triangle*, mark size=2.8pt] coordinates {
+    (50131, 1282.89) (80347, 3508.94) (120091, 7184.67) (165379, 13571.91) (230683, 26152.76)
+};
+\addlegendentry{8-Core \texttt{BW(B=4)} \SymS{} ($q \le 230{,}683$)}
+
+% 8-Core BW(B=4) SymY3
+\addplot[color=bw4ycolor, dashed, mark=diamond*, mark size=2.8pt] coordinates {
+    (50131, 229.21) (80347, 469.87) (120091, 936.34) (165379, 1685.04) (230683, 3147.26)
+};
+\addlegendentry{8-Core \texttt{BW(B=4)} \SymY{} ($q \le 230{,}683$)}
+
+% Reference O(q^2) slope line
+\addplot[color=black!55, dotted, domain=5000:230000, samples=2] {0.00000085 * x^2};
+\addlegendentry{Reference $O(q^2)$ slope}
+
+% Annotation for 30.37x combined speedup at q=50131
+\draw[<->, >=stealth, thick, black!75] (axis cs:50131, 6961.195) -- (axis cs:50131, 229.21);
+\node[fill=white, inner sep=1.5pt, font=\scriptsize, anchor=west] at (axis cs:53500, 1150) {$\mathbf{30.37\times}$ combined};
+
+% Annotation for 8.31x E2E at q=230683
+\draw[<->, >=stealth, thick, bw4ycolor!80!black] (axis cs:230683, 26152.76) -- (axis cs:230683, 3147.26);
+\node[fill=white, inner sep=1.5pt, font=\scriptsize, anchor=east] at (axis cs:215000, 9200) {$\mathbf{8.31\times}$ E2E};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Log-log end-to-end wall-clock scaling across $q = 1{,}123 \to 230{,}683$ ($20.3 \to 36$-bit $\#E'(\Fqq)$), spanning both the single-core C11/arm64 Sparse Wiedemann engine and the 8-core \texttt{pthreads} Coppersmith Block-Wiedemann (\texttt{BW($B=4$)}) engine. At the handoff point $q = 50{,}131$, switching from 1-core \SymS{} to 8-core \texttt{BW($B=4$)} \SymY{} yields a $30.37\times$ wall-clock speedup.}
+\label{fig:loglog-scaling}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.55\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=\textwidth,
+    height=5.8cm,
+    xlabel={Base Field Prime $q$ ($\times 10^3$)},
+    ylabel={Speedup / Reduction Ratio ($\times$)},
+    xmin=45, xmax=240,
+    ymin=0, ymax=14.8,
+    grid=major,
+    grid style={dashed, gray!35},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+    every axis plot/.append style={thick},
+]
+\addplot[color=bw4ycolor, mark=*, mark size=2.2pt] coordinates {
+    (50.131, 9.60) (80.347, 10.57) (120.091, 9.77) (165.379, 9.68) (230.683, 9.51)
+};
+\addlegendentry{Krylov+Eval (\texttt{BW4})}
+
+\addplot[color=symycolor, mark=square*, mark size=2.2pt] coordinates {
+    (50.131, 6.33) (80.347, 8.26) (120.091, 8.27) (165.379, 8.49) (230.683, 8.64)
+};
+\addlegendentry{Total LA (\texttt{BW4})}
+
+\addplot[color=gaudrycolor, mark=triangle*, mark size=2.5pt] coordinates {
+    (50.131, 5.60) (80.347, 7.47) (120.091, 7.67) (165.379, 8.05) (230.683, 8.31)
+};
+\addlegendentry{End-to-End (\texttt{BW4})}
+
+\addplot[color=plaincolor, dashed, mark=diamond*, mark size=2.3pt] coordinates {
+    (50.131, 2.68) (80.347, 2.86) (120.091, 2.69) (165.379, 2.86) (230.683, 2.69)
+};
+\addlegendentry{RAM Reduction (\texttt{BW4})}
+
+\addplot[color=black!75, dotted, mark=star, mark size=3pt] coordinates {
+    (50.131, 8.08) (80.347, 11.20) (120.091, 13.46) (165.379, 11.82)
+};
+\addlegendentry{Krylov+Eval (\texttt{BW8})}
+\end{axis}
+\end{tikzpicture}
+\caption{\SymY{} vs.\ \SymS{} speedup breakdown ($t=8$).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.43\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=7.5pt,
+    width=\textwidth,
+    height=5.8cm,
+    enlarge x limits=0.25,
+    xlabel={Thread Count $t$ ($q = 50{,}131$)},
+    ylabel={Parallel Speedup vs.\ $t=1$ ($\times$)},
+    xtick={1, 2, 3},
+    xticklabels={$t=1$, $t=4$, $t=8$},
+    ymin=0, ymax=4.6,
+    ymajorgrids=true,
+    grid style={dashed, gray!35},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, rotate=90, anchor=west},
+]
+\addplot[fill=gaudrycolor!85] coordinates {(1, 1.00) (2, 3.49) (3, 3.60)};
+\addlegendentry{\texttt{BW4} Gaudry}
+\addplot[fill=symycolor!85] coordinates {(1, 1.00) (2, 3.01) (3, 3.33)};
+\addlegendentry{\texttt{BW4} SymY\_3}
+\addplot[fill=bw4gcolor!85] coordinates {(1, 1.00) (2, 2.81) (3, 3.76)};
+\addlegendentry{\texttt{BW8} Gaudry}
+\addplot[fill=bw4ycolor!85] coordinates {(1, 1.00) (2, 1.71) (3, 2.51)};
+\addlegendentry{\texttt{BW8} SymY\_3}
+\end{axis}
+\end{tikzpicture}
+\caption{Multi-core scaling ($1 \to 4 \to 8$ threads).}
+\end{subfigure}
+\caption{(a) Breakdown of \SymY{} advantages over \SymS{} across $q = 50{,}131 \to 230{,}683$ ($8$ cores): Krylov+Evaluation achieves $9.51\times$--$13.46\times$, pulling total LA to $8.64\times$ and E2E to $8.31\times$ as $q$ grows. (b) Parallel scaling at $q = 50{,}131$: \texttt{BW($B=4$)} attains $87.3\%$ parallel efficiency at $t=4$ ($3.49\times$), while \texttt{BW($B=8$)} continues scaling to $t=8$ ($3.76\times$ on $q=50\text{K}$ and faster absolute time for $q \ge 165\text{K}$).}
+\label{fig:speedup-threads}
+\end{figure}
+
+% ==============================================================================
+\section{Complexity Regimes ($k = 2, 3$) and Honest Cryptographic Security Assessment}
+\label{sec:security}
+% ==============================================================================
+
+\subsection{Exact Constant Factors and Higher-Extension ($k=3$) Boundaries}
+\Cref{tab:regimes} synthesizes where \SymY{} dominates and where it hits structural walls in higher extension degrees $E_B(\mathbb{F}_{q^k})$:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{$k=2$, $j=0$ Sextic Twists ($\Gtwo$):} \SymY{} ($H_c$-masked, $\theta=1$) is strictly dominant, delivering $3.0\times$ factor-base and RAM reduction, $9.0\times$ theoretical ($9.47\times$--$13.46\times$ cache-assisted Krylov) sparse linear algebra speedup, and $27.0\times$ dense Gaussian elimination speedup.
+  \item \textbf{$k=3$, $m=3$ Over-Determined (OD):} \texttt{Ordinate-SymY\_3\_OD} achieves $2.6\times$--$4.9\times$ factor-base compression ($7\times$--$24\times$ Wiedemann LA gain) at parity with \texttt{SymS\_3\_OD} ($\approx 1.0\,\text{ms/candidate}$ in Singular), while avoiding the \SymNorm{} homogeneous collapse.
+  \item \textbf{$k=3$, $m=4$ Complete Intersection (CI):} Here \SymS{}-4 (\texttt{Gaudry-SymS\_4\_CI}) remains the decisive leader. Extending $Y_3$ to $Y_4$ inflates the degree to $9$ ($\mathrm{vdim} = 729$, $d_{\mathrm{reg}} = 25$), hitting the FGLM~\cite{FaugereGianniLazardMora93} $\Theta(729^3)$ wall ($\approx 200\times$ slower than \texttt{SymS\_4\_CI}); similarly, the Rank-$4$ bucket pencil ($\mathrm{nv}=8, d_{\mathrm{reg}}=8$) is $12.5\times$ slower than \texttt{SymS\_4\_CI}. Moreover, by \Cref{thm:impossibility}(2), genuine cubic twists over $\Fqqq$ ($q \equiv 1 \pmod 3$) admit no Skew-Hermitian Rank-$12$ collapse.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Regime classification across $j=0$ elliptic curves $E_B(\mathbb{F}_{q^k})$ ($k = 2, 3$).}
+\label{tab:regimes}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Regime} & \textbf{Best Algorithm} & \textbf{FB Compression} & \textbf{Linear Algebra Gain} & \textbf{Critical Structural Boundary} \\
+\midrule
+$k=2$, $\Gtwo$ Sextic Twist & \textbf{\SymY{}} ($H_c$-masked, $\theta=1$) & $\mathbf{3.0\times}$ ($q/2 \to q/6$) & $\mathbf{9.0\times}$ sparse ($9.47\times$--$13.46\times$ cache) / $\mathbf{27\times}$ dense & Rel.\ $O(q\log q)$, LA $O(q^2)$; E2E $\to 9\times$ \\
+$k=3$, $m=3$ OD & \textbf{\texttt{Ordinate-SymY\_3\_OD}} & $\mathbf{2.6\times\text{--}4.9\times}$ & $\mathbf{7\times\text{--}24\times}$ (Wiedemann) & Parity ($\sim 1.0\,\text{ms/cand.}$); no \SymNorm{} collapse \\
+$k=3$, $m=4$ CI & \textbf{\texttt{Gaudry-SymS\_4\_CI}} (Leader) & --- & --- & \texttt{SymY\_4} ($\deg 9$, $\mathrm{vdim}=729$) hits FGLM $\Theta(729^3)$ wall ($\sim 200\times$ slower) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Honest Cryptographic Security Comparison Against $\mu_6$-Pollard-$\rho$}
+Scientific rigor requires stating unambiguously that $k=2$ Weil-descent index calculus does \emph{not} threaten the security of cryptographic \texttt{BN254} or \texttt{BLS12-381}. As summarized in \Cref{tab:pollard}, $\mu_6$-accelerated Pollard-$\rho$~\cite{GallantLambertVanstone00} requires $\sqrt{\pi r / 12}$ group operations ($O(q^{1/2})$ for BN, $O(q^{1/3})$ for BLS12), whereas $k=2$ Weil descent requires $\Theta(q^2)$ sparse linear algebra operations.
+
+\begin{table}[t]
+\centering
+\caption{Honest cryptographic cost comparison ($\log_2$ operations) on production \texttt{BN254} and \texttt{BLS12-381}. \SymY{} provides an exact $3.17$-bit ($9\times$) sparse LA gain inside $k=2$ Weil descent, but remains far above $\mu_6$-Pollard-$\rho$.}
+\label{tab:pollard}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Curve} & \textbf{$p$ / $r$ (bits)} & \textbf{$\mu_6$-Pollard-$\rho$} & \textbf{Weil $k=2$: \SymS{}} & \textbf{Weil $k=2$: \SymY{}} & \textbf{\SymY{} Gain} & \textbf{Breaks Pollard-$\rho$?} \\
+ & & ($\log_2\sqrt{\pi r/12}$) & Wiedemann ($\log_2$) & Wiedemann ($\log_2$) & (bits / factor) & \\
+\midrule
+\textbf{BN254} & 254 / 254 & $\mathbf{125.83\;\text{bit}}$ & $507.95\;\text{bit}$ & $\mathbf{504.78\;\text{bit}}$ & $\mathbf{3.17\;\text{bit}}$ ($9\times$ LA) & \textbf{NO} ($2^{504.8} \gg 2^{125.8}$) \\
+\textbf{BLS12-381} & 381 / 255 & $\mathbf{126.46\;\text{bit}}$ & $762.16\;\text{bit}$ & $\mathbf{758.99\;\text{bit}}$ & $\mathbf{3.17\;\text{bit}}$ ($9\times$ LA) & \textbf{NO} ($2^{759.0} \gg 2^{126.5}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Conclusion and Reproducibility}
+\label{sec:conclusion}
+% ==============================================================================
+
+We have presented a complete algebraic and algorithmic theory of $j=0$ sextic-twist Weil descent and inversion-free matrix pencils over pairing-friendly $\Gtwo$ groups. By moving from abscissae to ordinates (\SymY{} with radical-free recovery and $H_c$-masked relation collection) and from plain subfield slices to Skew-Hermitian / Skew-Galois twisted lines ($\alpha_{\mathrm{opt}} = (B')^{(q+2)/3}$ over $\Fqq$, $\alpha_{4/1} = (B')^{(p^4-1-p^3-p^2-p)/3}$ over $\Fpppp$), we achieve exact $3.0\times$ factor-base compression, exact Rank-$12$ Kronecker collapse across the standardized pairing family (\texttt{BN254}, \texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BW6-761} comparison, and dual-layer \texttt{BLS24-315}), and experimentally verified $9.51\times$--$13.46\times$ Krylov+Eval, $8.64\times$ LA, $8.31\times$ E2E, and $30.37\times$ combined speedups in pure C11/arm64 up to $36$-bit group orders.
+
+\paragraph{Artifact Availability.}
+A self-contained, MIT-licensed artifact containing the multi-threaded C11 Coppersmith Block-Wiedemann engine (\texttt{g2\_symy3\_mt\_engine.c}), the five-curve exact certification script (\texttt{certify\_full\_pairing\_family.py}), a portable \texttt{Makefile}, and single-command smoke/benchmark targets accompanies this paper in the \texttt{artifact/} directory (see \Cref{app:repro}).
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+% ==============================================================================
+\appendix
+\section{Bit-Exact Certification Witnesses and Unplanted SHA-256 Targets}
+\label{app:hex}
+% ==============================================================================
+
+For independent auditability, \Cref{tab:hex-witnesses} records the exact certified parameters and Skew-Hermitian witnesses for \texttt{BN254} and \texttt{BLS12-381}, and \Cref{tab:sha-targets} lists the unplanted FIPS~180-4 SHA-256 target tags, digests, and recovered discrete logarithms $k^*$ from our 8-core \texttt{BW($B=4$)} benchmark suite ($q = 50{,}131 \to 230{,}683$).
+
+\begin{table}[h]
+\centering
+\caption{Selected bit-exact hexadecimal certification witnesses for \texttt{BN254} (254-bit) and \texttt{BLS12-381} (381-bit). Full parameters for all five curves (\texttt{BN254}, \texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BW6-761}, \texttt{BLS24-315}) are reproduced deterministically by \texttt{artifact/certify\_full\_pairing\_family.py}.}
+\label{tab:hex-witnesses}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Exact Hexadecimal Value (Prefix / Full)} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{BN254} (EIP-196/197, $u^2 = -1$, $B' = 3/(9+u)$)} \\
+$p$ & \texttt{0x30644e72e131a029b85045b68181585d97816a916871ca8d3c208c16d87cfd47} \\
+$r$ & \texttt{0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001} \\
+$\alpha_{\mathrm{opt},0}$ & \texttt{0x0d1a1f0bc9a9ea1366f1980b6682c67798f14a662927f0e4b5e53d3a058049ca} \\
+$\alpha_{\mathrm{opt},1}$ & \texttt{0x17358f1409bfa4f272aad9663c0d3ec6d156bef6928fa971d384f31bc3b195aa} \\
+$b_0 = \Norm(B')^{-1}$ & \texttt{0x2b03d3f456650025159cafbeac01321a4dc85eba23f35eb66e55d1db6b19c4ba} \\
+$\lambda \bmod r$ & \texttt{0xb3c4d79d41a917585bfc41088d8daaa78b17ea66b99c90dd} \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\textbf{BLS12-381} (IETF/Zcash/Eth2, $u^2 = -1$, $B' = 4(1+u)$)} \\
+$p$ & \texttt{0x1a0111ea397fe69a4b1ba7b6434bacd764774b84f38512bf6730d2a0f6b0f624...aaab} \\
+$r$ & \texttt{0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001} \\
+$\alpha_{\mathrm{opt},0}$ & \texttt{0x1a0111ea397fe698ceb60af6c57073907ad033674b473313f0622db15ace9c00...aab3} \\
+$\alpha_{\mathrm{opt},1}$ & \texttt{0x00017c659cbf7ddb3946e9a7181da83ddfab76cea4ef9be25a23785f604d8828...fff8} \\
+$b_0 = \Norm(B')^{-1}$ & \texttt{0x1790f83c441be8fbd4110ffd2cfc94a3330c1c707cb098fd75843ee1df905f10...b2ab} \\
+$\lambda \bmod r$ & \texttt{0xac45a4010001a40200000000ffffffff} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Unplanted FIPS~180-4 SHA-256 benchmark targets solved with $100\%$ $[k_{\mathrm{rec}}]G = Q$ verification in the 8-core \texttt{BW($B=4$)} suite ($q = 50{,}131 \to 230{,}683$).}
+\label{tab:sha-targets}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{SHA-256 Tag} & \textbf{SHA-256 Digest (16-hex prefix)} & \textbf{$r$} & \textbf{Verified $k^*$} \\
+\midrule
+\texttt{YOL2\_G2\_MT\_BW\_UNPLANTED|BLS381type\_q50131|t=0} & \texttt{be6f6bd919b0591b...} & 1,773,613 & 1,202,080 \\
+\texttt{YOL2\_G2\_MT\_BW\_UNPLANTED|BLS381type\_q80347|t=0} & \texttt{35f897176fb7c35d...} & 1,014,877 & 597,328 \\
+\texttt{YOL2\_G2\_MT\_BW\_UNPLANTED|BN254type\_q120091|t=0} & \texttt{fb9880f3807c47c5...} & 2,262,937 & 703,012 \\
+\texttt{YOL2\_G2\_MT\_BW\_UNPLANTED|BLS381type\_q165379|t=0} & \texttt{ab576d846b270713...} & 2,274,469 & 1,090,881 \\
+\texttt{YOL2\_G2\_MT\_BW\_UNPLANTED|BLS381type\_q230683|t=0} & \texttt{b8f4afda817d2071...} & 3,631,633 & 3,086,093 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Artifact Reproducibility Guide}
+\label{app:repro}
+% ==============================================================================
+
+The accompanying standalone artifact in \texttt{artifact/} has zero external library dependencies beyond a standard C11 compiler with POSIX threads (\texttt{clang} or \texttt{gcc}) and Python~3.9+ (standard library only):
+\begin{verbatim}
+cd artifact
+make            # Compiles g2_symy3_mt_engine with -O3 -pthread -Wall -Wextra -Werror
+make smoke      # Quick ~1.6 s verification on BLS381type_q50131 (-t 4 -B 4)
+make certify    # Bit-exact 5-curve certification (BN254..BLS24-315, ~58 s)
+make bench      # Full 8-core BW(B=4) scaling suite up to q = 230,683 (~67 s)
+\end{verbatim}
+
+\end{document}

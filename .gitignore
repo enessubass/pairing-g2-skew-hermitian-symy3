@@ -1,0 +1,12 @@
+# Compiled binaries & runtime outputs
+g2_symy3_mt_engine
+*.o
+*.so
+*.dylib
+smoke_q50131.json
+bw4_benchmark.json
+bw8_benchmark.json
+full_pairing_family_cert.json
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,22 @@
+name: Build C11 Block-Wiedemann Engine & Verify G2 Certificates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build C11 engine (-Wall -Wextra -Werror) & run q=50,131 smoke test
+        run: |
+          make clean && make
+          ./g2_symy3_mt_engine -t 4 -B 4 --only-q 50131 --json smoke_q50131.json
+      - name: Verify BN254/BLS12-381/BLS12-377/BW6-761/BLS24-315 bit-exact certificates
+        run: |
+          python3 certify_full_pairing_family.py
