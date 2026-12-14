@@ -59,14 +59,11 @@
 \definecolor{plaincolor}{RGB}{230,126,34}
 \definecolor{skewcolor}{RGB}{41,128,185}
 
-\title{\textbf{Skew-Hermitian Rank-12 Matrix Pencils, Order-4 Galois Collapse, and $H_c$-Masked \texttt{Ordinate-SymY\_3} on Pairing-Friendly $\mathbb{G}_2$ Sextic Twists}\\[0.4em]
-\large Bit-Exact Certification Across BN254, BLS12-381, BLS12-377, BW6-761, BLS24-315 and a Multi-Core C11/arm64 Coppersmith Block-Wiedemann Engine}
+\title{\textbf{Skew-Hermitian Rank-12 Matrix Pencils, Order-4 Galois Collapse, and Ordinate-Based Index Calculus on Pairing-Friendly $\mathbb{G}_2$ Sextic Twists}}
 
-\author{Enes Subas\\\small Independent Cryptography Researcher\\\small\url{https://github.com/enessubass/pairing-g2-skew-hermitian-symy3}}
-% Uncomment and fill for camera-ready / de-anonymized submission:
-% \author{First Author\thanks{Affiliation, \texttt{first@example.org}} \and Second Author\thanks{Affiliation, \texttt{second@example.org}}}
+\author{Enes Subas\\\small \texttt{enessubass@gmail.com}}
 
-\date{\today}
+\date{}
 
 \usepackage{adjustbox}
 \begin{document}
@@ -74,20 +71,12 @@
 \maketitle
 
 \begin{abstract}
-The second source group $\Gtwo$ of $j$-invariant~$0$ pairing-friendly elliptic curves---including Barreto--Naehrig (\texttt{BN254}) and Barreto--Lynn--Scott (\texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BLS24-315})---lives on a sextic twist $E'(\mathbb{F}_{q^n}) : y^2 = x^3 + B'$ whose twist constant $B' \in \mathbb{F}_{q^n} \setminus \Fq$ does not lie in the base field. In this paper, we completely characterize the algebraic, geometric, and algorithmic consequences of $B' \notin \Fq$ for inversion-free $\Pthree$ matrix-pencil rank collapse and Weil-descent index calculus in $\Gtwo$. Our contributions are fivefold:
-\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Ordinate Summation Polynomial $Y_3$ and Radical-Free Recovery:} We prove that the universal ordinate summation identity $Y_3(y_1, y_2, y_3; B') = e_2(e_2 + 9B')^2 - 27(e_3 + B'e_1)^2 = 0$ admits a non-degenerate $\theta = 1$ slice ($y_1, y_2 \in \Fq$) automatically whenever $B' \notin \Fq$, compresses the factor base by $3.0\times$ via full $\mu_6 = \langle -\phi \rangle$ orbit folding ($|\FBy| \approx q/6$ vs.\ $|\FBx| \approx q/2$) while preserving the Poisson splitting probability $P_{\mathrm{split}} \approx 1 - e^{-1/2} \approx 0.3935$, and recovers exact abscissae $(x_1, x_2)$ rationally without a single cube root.
-  \item \textbf{Skew-Hermitian Rank-12 Pencil Theorem and Impossibility Boundaries:} We prove that the non-rationality $\overline{B'} \neq B'$ breaks the plain subfield anti-Hermitian collapse of the inversion-free $\Pthree$ pencil $X(P_1 + \phi(P_2)) = A/D$, elevating its $\Fq$-rank from $12$ to $15$. For the twisted line $X \in \alpha \Fq$, we prove that $\rank_{\Fq}(\Delta_\alpha) = 12$ occurs \emph{if and only if} $b_0 := B'/\alpha^3 \in \Fq^\times$, governed by an explicit $6$-term radical-free Skew-Hermitian identity. Whenever $q \equiv 1 \pmod 3$, the closed-form choice $\alpha_{\mathrm{opt}} = (B')^{(q+2)/3}$ universally achieves $b_0 = \Norm_{\Fqq/\Fq}(B')^{-1} \in \Fq^\times$ (collapsing the naive Kronecker bound $56 \to 12$, or $52 \to 12$ for purely imaginary $B'$). Conversely, we prove impossibility for all sextic twists with $q \equiv 2 \pmod 3$ over $\Fqq$ and for genuine cubic twists over $\Fqqq$ with $q \equiv 1 \pmod 3$.
-  \item \textbf{Order-4 Frobenius Skew-Galois Collapse over $\Fpppp$ (\texttt{BLS24-315}):} Extending beyond quadratic involutions, we discover a $6$-pair symmetric-swap Skew-Galois identity for the order-$4$ Frobenius $\Frob_p$ on $k=24$ curves: $\alpha_{4/1} = (B')^{(p^4 - 1 - (p^3+p^2+p))/3}$ yields $b_0 = \Norm_{\Fpppp/\Fp}(B') \in \Fp^\times$, collapsing $\Fpppp$-rank $15 \to 12$, $\Fp$-coordinate ranks $[36,36,36,39] \to [36,36,36,36]$, and \emph{simultaneously} collapsing the intermediate $\Fpppp/\Fpp$ layer ($52 \to 15 \to 12$, $\Fp$-coordinates $[0,28,0,28] \to [0,24,0,24]$).
-  \item \textbf{Bit-Exact Certification of Five Standard Pairing Curves:} We certify all algebraic theorems bit-by-bit in exact arithmetic over \texttt{BN254} (254-bit), \texttt{BLS12-381} (381-bit), \texttt{BLS12-377} (377-bit, $p \equiv 1 \pmod 4$), \texttt{BW6-761} (761-bit, including an honest $k=6 \Rightarrow n=1$ prime-field analysis), and \texttt{BLS24-315} (315-bit, 1005-bit cofactor $h_2$).
-  \item \textbf{$H_c$-Masked Sampling and Large-Scale C11/arm64 Block-Wiedemann Engine:} We expose a sampling-space deadlock ($M_{\max}^{\mathrm{pure}\,\Gtwo} \approx 0.1967\,r$) in pure-$\Gtwo$ walks and resolve it at zero overhead via $H_c$-masked walks exploiting $\psi_r(H_c)=0$. We implement both a single-core C11/arm64 Sparse Wiedemann engine ($q = 1{,}123 \to 50{,}131$) and an 8-core \texttt{pthreads} Coppersmith Block-Wiedemann engine with Giorgi--Jeannerod--Villard \texttt{PM-Basis} and 62-bit Montgomery NTT ($q = 50{,}131 \to 230{,}683$, 36-bit $\#E'$, $|\FBx| = 115{,}341 \to |\FBy| = 38{,}617$). Across unplanted FIPS~180-4 SHA-256 targets, \SymY{} achieves $9.51\times$--$13.46\times$ Krylov+Evaluation speedup, $8.64\times$ linear algebra speedup, $8.31\times$ end-to-end speedup ($2.69\times$ RAM reduction), and a $30.37\times$ combined speedup over the single-core baseline. We explicitly emphasize that $k=2$ Weil descent does \emph{not} break cryptographic 254/381-bit \texttt{BN254}/\texttt{BLS12-381} security against $\mu_6$-Pollard-$\rho$ ($2^{125.8}$--$2^{126.5}$ vs.\ $2^{504.8}$--$2^{759.0}$); the advance is an exact algebraic and algorithmic sharpening inside the Weil-descent and matrix-pencil cryptanalysis classes.
-\end{enumerate}
+The second source group $\Gtwo$ of $j$-invariant~$0$ pairing-friendly elliptic curves---including \texttt{BN254}, \texttt{BLS12-381}, \texttt{BLS12-377}, and \texttt{BLS24-315}---resides on a sextic twist $E'(\mathbb{F}_{q^n}) : y^2 = x^3 + B'$ with non-rational twist constant $B' \in \mathbb{F}_{q^n} \setminus \Fq$. We analyze the algebraic and algorithmic impact of $B' \notin \Fq$ on both Weil-descent index calculus and inversion-free $\Pthree$ bilinear matrix pencils in $\Gtwo$. First, we introduce an ordinate-based summation polynomial $Y_3(y_1, y_2, y_3; B') = e_2(e_2 + 9B')^2 - 27(e_3 + B'e_1)^2 = 0$ (\SymY{}) that folds the full $\mu_6 = \langle -\phi \rangle$ automorphism orbit into a factor base of size $|\FBy| \approx q/6$---a $3.0\times$ reduction over Gaudry's abscissa-based \SymS{} ($|\FBx| \approx q/2$) while preserving the Poisson splitting rate $1 - e^{-1/2} \approx 0.3935$ and enabling radical-free rational recovery of $(x_1, x_2)$. Second, we prove that $\overline{B'} \neq B'$ breaks the plain subfield anti-Hermitian collapse of the $\Pthree$ pencil (raising its $\Fq$-rank from $12$ to $15$), and prove that twisted lines $X \in \alpha \Fq$ restore exact rank~$12$ \emph{if and only if} $b_0 = B'/\alpha^3 \in \Fq^\times$, achieved universally for $q \equiv 1 \pmod 3$ by $\alpha_{\mathrm{opt}} = (B')^{(q+2)/3}$, whereas rank-$12$ collapse is impossible for $q \equiv 2 \pmod 3$ over $\Fqq$ and for genuine cubic twists over $\Fqqq$ with $q \equiv 1 \pmod 3$. For $k = 24$ curves over $\Fpppp$ (\texttt{BLS24-315}), we further prove an order-$4$ Frobenius Skew-Galois identity with $\alpha_{4/1} = (B')^{(p^4 - 1 - p^3 - p^2 - p)/3}$ that collapses both the $\Fpppp/\Fp$ and $\Fpppp/\Fpp$ layers to rank~$12$ simultaneously.
 
-\medskip\noindent\textbf{Keywords:} BN254, BLS12-381, BLS12-377, BW6-761, BLS24-315, $\Gtwo$ sextic twist, Weil descent, Semaev summation polynomial, \SymY{}, Skew-Hermitian matrix pencil, Skew-Galois identity, Coppersmith Block-Wiedemann, PM-Basis, Montgomery NTT.
+We certify all algebraic theorems in exact multi-precision arithmetic across five standardized curves (\texttt{BN254}, \texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BW6-761}, and \texttt{BLS24-315}), expose and eliminate a cofactor sampling deadlock in pure-$\Gtwo$ walks via $H_c$-masked walks, and benchmark a dependency-free multi-threaded C11 Coppersmith Block-Wiedemann solver with \texttt{PM-Basis} and 62-bit Montgomery NTT up to $q = 230{,}683$ (36-bit $\#E'$), observing $9.51\times$--$13.46\times$ Krylov+evaluation, $8.64\times$ linear-algebra, and $8.31\times$ end-to-end speedups ($2.69\times$ lower RAM) over \SymS{}. We note explicitly that $k = 2$ Weil descent remains asymptotically far above $\mu_6$-Pollard-$\rho$ on 254-bit and 381-bit pairing curves; our results tighten exact algebraic laws and constant factors within Weil-descent and matrix-pencil cryptanalysis.
 \end{abstract}
 
-\tableofcontents
-\newpage
+\medskip\noindent\textbf{Keywords:} Pairing-friendly curves, $\Gtwo$ sextic twist, Weil descent, Semaev summation polynomial, Skew-Hermitian matrix pencil, Skew-Galois identity, Coppersmith Block-Wiedemann, BN254, BLS12-381, BLS24-315.
 
 % ==============================================================================
 \section{Introduction}
@@ -113,7 +102,7 @@ In this work, we resolve both the index-calculus compression barrier and the mat
   \item \textbf{$H_c$-Masked Relation Collection and C11/arm64 Block-Wiedemann Engine (\Cref{sec:hc,sec:engine,sec:experiments}):} We prove (\Cref{thm:trap}) that pure-$\Gtwo$ walks deadlock at $M_{\max}^{\mathrm{pure}\,\Gtwo} \approx 0.1967\,r$ relations on cofactor curves, and resolve the deadlock at zero cost (\Cref{thm:hcmask}) using $H_c$-masked walks ($S_h = [a_h]G + [b_h]Q + [r]P_{\mathrm{rand},h}$) that exploit the kernel $\psi_r(H_c)=0$ and cofactor-independent $\mu_6$ homomorphism. We benchmark both a single-core C11/arm64 Sparse Wiedemann engine ($q = 1{,}123 \to 50{,}131$, 9 curves, 13 unplanted SHA-256 targets, $9.47\times$ LA and $7.61\times$ E2E speedup at $q=50{,}131$) and an 8-core \texttt{pthreads} Coppersmith Block-Wiedemann engine with Giorgi--Jeannerod--Villard \texttt{PM-Basis} and 62-bit Montgomery NTT ($q = 50{,}131 \to 230{,}683$, 36-bit $\#E'$, $|\FBx|=115{,}341 \to |\FBy|=38{,}617$, achieving $9.51\times$--$13.46\times$ Krylov+Eval speedup, $8.64\times$ LA speedup, $8.31\times$ E2E speedup, $2.69\times$ RAM reduction, and $30.37\times$ combined speedup over single-core Gaudry).
 \end{enumerate}
 
-\paragraph{Honest Cryptographic Scope.}
+\paragraph{Cryptographic Security Scope.}
 We stress upfront (\Cref{sec:security}) that $k=2$ Weil descent has $\Theta(q^2)$ sparse linear algebra complexity, whereas $\mu_6$-accelerated Pollard-$\rho$~\cite{GallantLambertVanstone00} runs in $O(\sqrt{r}) \le O(q^{1/2})$. Consequently, on production 254-bit \texttt{BN254} and 381-bit \texttt{BLS12-381}, \SymY{} improves the Weil-descent linear algebra cost by $3.17$ bits ($9\times$ sparse / $4.75$ bits or $27\times$ dense), moving $2^{507.95} \to 2^{504.78}$ and $2^{762.16} \to 2^{758.99}$, which remain vastly above Pollard-$\rho$ ($2^{125.83}$ and $2^{126.46}$). Our work does \emph{not} threaten deployed pairing-based cryptography; rather, it establishes tight structural laws, exact constant-factor optimality within $j=0$ Weil descent, and exact $k=2, 3$ regime boundaries.
 
 % ==============================================================================
@@ -509,7 +498,7 @@ Because $\Fp^\times \subset \Fpp^\times$, the single scaling factor $\alpha_{4/1
 \label{sec:cert}
 % ==============================================================================
 
-To verify that Theorems~\ref{thm:y3}, \ref{thm:radicalfree}, \ref{thm:breakdown}, \ref{thm:skew12}, and~\ref{thm:galois4} hold without exception on cryptographic-grade curves---not merely on toy primes---we certified all five major standardized $j=0$ pairing curves in exact multi-precision Python integer arithmetic (\texttt{artifact/certify\_full\_pairing\_family.py}, total runtime $57.696\,\text{s}$, zero discrepancies). Every random point was generated deterministically from SHA-256 tags, and every matrix rank was computed via exact Gaussian elimination over $\Fp$, $\Fpp$, or $\Fpppp$:
+To verify that Theorems~\ref{thm:y3}, \ref{thm:radicalfree}, \ref{thm:breakdown}, \ref{thm:skew12}, and~\ref{thm:galois4} hold without exception on cryptographic-grade curves---not merely on toy primes---we certified all five major standardized $j=0$ pairing curves in exact multi-precision Python integer arithmetic (\texttt{certify\_full\_pairing\_family.py}, total runtime $57.696\,\text{s}$, zero discrepancies). Every random point was generated deterministically from SHA-256 tags, and every matrix rank was computed via exact Gaussian elimination over $\Fp$, $\Fpp$, or $\Fpppp$:
 \begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
   \item \textbf{\texttt{BN254}} (Ethereum EIP-196/197~\cite{EIP196,BarretoNaehrig05}): $254$-bit $p$, $254$-bit $r$, $254$-bit $h_2$, $k=12$, $\Fpp = \Fp[u]/(u^2+1)$, D-type $B'=3/(9+u)$. Exact $\alpha_{\mathrm{opt}} = (\texttt{0x0d1a1f0bc9a9\dots}, \texttt{0x17358f1409bf\dots})$, $b_0 = \texttt{0x2b03d3f4\dots} = \Norm(B')^{-1} \bmod p$, $\lambda = \texttt{0xb3c4d79d\dots} \bmod r$.
   \item \textbf{\texttt{BLS12-381}} (IETF/Zcash/Eth2~\cite{BarretoLynnScott02,Bowe17}): $381$-bit $p$, $255$-bit $r$, $507$-bit $h_2$, $k=12$, $\Fpp = \Fp[u]/(u^2+1)$, M-type $B'=4(1+u)$. Exact $\alpha_{\mathrm{opt}} = (\texttt{0x1a0111ea397f\dots}, \texttt{0x00017c659cbf\dots})$, $b_0 = \texttt{0x1790f83c\dots} = \Norm(B')^{-1} \bmod p$, $\lambda = \texttt{0xac45a401\dots} \bmod r$.
@@ -669,7 +658,7 @@ The baseline engine implements both \SymS{} and \SymY{} side-by-side with four k
 \end{enumerate}
 
 \subsection{8-Core \texttt{pthreads} Coppersmith Block-Wiedemann + 62-bit NTT Engine}
-Scaling from $q = 50{,}131$ to $q = 230{,}683$ ($|\FBx| = 115{,}341$, $N_{\mathrm{core}} \approx 58{,}600$) exposes two bottlenecks in the single-core design: quadratic $O(N^2)$ Berlekamp--Massey and naive parallel SpMV synchronization overhead. We re-architected the solver around three pillars (\texttt{artifact/g2\_symy3\_mt\_engine.c}, summarized in \Cref{alg:bw}):
+Scaling from $q = 50{,}131$ to $q = 230{,}683$ ($|\FBx| = 115{,}341$, $N_{\mathrm{core}} \approx 58{,}600$) exposes two bottlenecks in the single-core design: quadratic $O(N^2)$ Berlekamp--Massey and naive parallel SpMV synchronization overhead. We re-architected the solver around three pillars (\texttt{g2\_symy3\_mt\_engine.c}, summarized in \Cref{alg:bw}):
 \begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
   \item \textbf{Lock-Free Deterministic Relation Collection (\Cref{alg:relcollect}):} Both factor-base construction and $H_c$-masked Teske walks run across $T$ \texttt{pthreads} with independent deterministic \texttt{xoshiro256**} streams and zero locks during relation generation, followed by deterministic $\mathrm{tid} = 0 \dots T-1$ deduplication.
   \item \textbf{Compact 32-Bit Homogeneous Matrix ($\tilde{A} = [A_{\mathrm{core}} \mid -\mathrm{rhs}]$):} Storing at most $4$ nonzero 32-bit entries per row (\texttt{HomRow}, 40 bytes/row) keeps the active matrix inside Apple Silicon L2 caches and enables overflow-safe \texttt{uint64\_t} accumulators with single-cycle Barrett64 reduction for $r < 2^{30}$.
@@ -996,7 +985,7 @@ Comparing the single-core \SymS{} baseline at $q=50{,}131$ ($6{,}961.20\,\text{m
 \end{figure}
 
 % ==============================================================================
-\section{Complexity Regimes ($k = 2, 3$) and Honest Cryptographic Security Assessment}
+\section{Complexity Regimes ($k = 2, 3$) and Cryptographic Security Assessment}
 \label{sec:security}
 % ==============================================================================
 
@@ -1025,12 +1014,12 @@ $k=3$, $m=4$ CI & \textbf{\texttt{Gaudry-SymS\_4\_CI}} (Leader) & --- & --- & \t
 }
 \end{table}
 
-\subsection{Honest Cryptographic Security Comparison Against $\mu_6$-Pollard-$\rho$}
+\subsection{Comparison Against $\mu_6$-Pollard-$\rho$}
 Scientific rigor requires stating unambiguously that $k=2$ Weil-descent index calculus does \emph{not} threaten the security of cryptographic \texttt{BN254} or \texttt{BLS12-381}. As summarized in \Cref{tab:pollard}, $\mu_6$-accelerated Pollard-$\rho$~\cite{GallantLambertVanstone00} requires $\sqrt{\pi r / 12}$ group operations ($O(q^{1/2})$ for BN, $O(q^{1/3})$ for BLS12), whereas $k=2$ Weil descent requires $\Theta(q^2)$ sparse linear algebra operations.
 
 \begin{table}[t]
 \centering
-\caption{Honest cryptographic cost comparison ($\log_2$ operations) on production \texttt{BN254} and \texttt{BLS12-381}. \SymY{} provides an exact $3.17$-bit ($9\times$) sparse LA gain inside $k=2$ Weil descent, but remains far above $\mu_6$-Pollard-$\rho$.}
+\caption{Cryptographic cost comparison ($\log_2$ operations) on production \texttt{BN254} and \texttt{BLS12-381}. \SymY{} provides an exact $3.17$-bit ($9\times$) sparse LA gain inside $k=2$ Weil descent, while remaining far above $\mu_6$-Pollard-$\rho$.}
 \label{tab:pollard}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lcccccc@{}}
@@ -1052,8 +1041,8 @@ Scientific rigor requires stating unambiguously that $k=2$ Weil-descent index ca
 
 We have presented a complete algebraic and algorithmic theory of $j=0$ sextic-twist Weil descent and inversion-free matrix pencils over pairing-friendly $\Gtwo$ groups. By moving from abscissae to ordinates (\SymY{} with radical-free recovery and $H_c$-masked relation collection) and from plain subfield slices to Skew-Hermitian / Skew-Galois twisted lines ($\alpha_{\mathrm{opt}} = (B')^{(q+2)/3}$ over $\Fqq$, $\alpha_{4/1} = (B')^{(p^4-1-p^3-p^2-p)/3}$ over $\Fpppp$), we achieve exact $3.0\times$ factor-base compression, exact Rank-$12$ Kronecker collapse across the standardized pairing family (\texttt{BN254}, \texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BW6-761} comparison, and dual-layer \texttt{BLS24-315}), and experimentally verified $9.51\times$--$13.46\times$ Krylov+Eval, $8.64\times$ LA, $8.31\times$ E2E, and $30.37\times$ combined speedups in pure C11/arm64 up to $36$-bit group orders.
 
-\paragraph{Artifact Availability.}
-A self-contained, MIT-licensed artifact containing the multi-threaded C11 Coppersmith Block-Wiedemann engine (\texttt{g2\_symy3\_mt\_engine.c}), the five-curve exact certification script (\texttt{certify\_full\_pairing\_family.py}), a portable \texttt{Makefile}, and single-command smoke/benchmark targets accompanies this paper in the \texttt{artifact/} directory (see \Cref{app:repro}).
+\paragraph{Code Availability.}
+A self-contained, MIT-licensed implementation containing the multi-threaded C11 Coppersmith Block-Wiedemann engine (\texttt{g2\_symy3\_mt\_engine.c}), the five-curve exact certification script (\texttt{certify\_full\_pairing\_family.py}), and a portable \texttt{Makefile} (see \Cref{app:repro}) will be released publicly upon publication and is available from the author upon request.
 
 \bibliographystyle{alpha}
 \bibliography{references}
@@ -1068,7 +1057,7 @@ For independent auditability, \Cref{tab:hex-witnesses} records the exact certifi
 
 \begin{table}[h]
 \centering
-\caption{Selected bit-exact hexadecimal certification witnesses for \texttt{BN254} (254-bit) and \texttt{BLS12-381} (381-bit). Full parameters for all five curves (\texttt{BN254}, \texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BW6-761}, \texttt{BLS24-315}) are reproduced deterministically by \texttt{artifact/certify\_full\_pairing\_family.py}.}
+\caption{Selected bit-exact hexadecimal certification witnesses for \texttt{BN254} (254-bit) and \texttt{BLS12-381} (381-bit). Full parameters for all five curves (\texttt{BN254}, \texttt{BLS12-381}, \texttt{BLS12-377}, \texttt{BW6-761}, \texttt{BLS24-315}) are reproduced deterministically by \texttt{certify\_full\_pairing\_family.py}.}
 \label{tab:hex-witnesses}
 \footnotesize
 \begin{adjustbox}{max width=\textwidth}
@@ -1121,9 +1110,8 @@ $\lambda \bmod r$ & \texttt{0xac45a4010001a40200000000ffffffff} \\
 \label{app:repro}
 % ==============================================================================
 
-The accompanying standalone artifact in \texttt{artifact/} has zero external library dependencies beyond a standard C11 compiler with POSIX threads (\texttt{clang} or \texttt{gcc}) and Python~3.9+ (standard library only):
+The accompanying standalone implementation has zero external library dependencies beyond a standard C11 compiler with POSIX threads (\texttt{clang} or \texttt{gcc}) and Python~3.9+ (standard library only):
 \begin{verbatim}
-cd artifact
 make            # Compiles g2_symy3_mt_engine with -O3 -pthread -Wall -Wextra -Werror
 make smoke      # Quick ~1.6 s verification on BLS381type_q50131 (-t 4 -B 4)
 make certify    # Bit-exact 5-curve certification (BN254..BLS24-315, ~58 s)
