@@ -7,10 +7,11 @@ authors:
     given-names: "Enes"
     alias: "enessubass"
 repository-code: "https://github.com/enessubass/pairing-g2-skew-hermitian-symy3"
-url: "https://github.com/enessubass/pairing-g2-skew-hermitian-symy3"
+url: "https://doi.org/10.5281/zenodo.25451536"
+doi: "10.5281/zenodo.25451536"
 license: MIT
 version: "1.0.0"
-date-released: "2026-12-07"
+date-released: "2026-12-20"
 keywords:
   - "elliptic-curves"
   - "pairings"
